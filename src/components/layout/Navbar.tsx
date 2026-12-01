@@ -185,7 +185,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden xl:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-8">
           {['Sizes', 'How it Works', 'FAQ'].map((item) => {
             const id = item.toLowerCase().replace(/\s+/g, '-');
             return (
@@ -227,17 +227,18 @@ export default function Navbar() {
               trackCallClick('navbar_desktop');
               trackAdsConversion(ADS_CONVERSIONS.dumpsterLead);
             }}
+            aria-label={`Call Dan's Cans at ${SUPPORT_PHONE_DISPLAY}`}
             className={`hidden lg:flex items-center gap-2 font-black transition-colors hover:text-brand-primary ${
               isScrolled ? "text-brand-dark" : "text-white"
             }`}
           >
             <Phone size={18} fill="currentColor" className="text-brand-primary" />
-            <span>{SUPPORT_PHONE_DISPLAY}</span>
+            <span className="hidden xl:inline">{SUPPORT_PHONE_DISPLAY}</span>
           </a>
           
           {/* Mobile Menu Toggle */}
           <button 
-            className="xl:hidden text-brand-primary"
+            className="lg:hidden text-brand-primary"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
@@ -250,11 +251,11 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div id="mobile-nav-menu" className="absolute top-full left-0 w-full bg-white border-t border-slate-100 p-6 flex flex-col gap-6 xl:hidden shadow-2xl animate-in slide-in-from-top duration-300">
+        <div id="mobile-nav-menu" className="absolute top-full left-0 w-full bg-white border-t border-slate-100 p-6 flex flex-col gap-6 lg:hidden shadow-2xl animate-in slide-in-from-top duration-300">
            <Link onClick={(e) => scrollToSection(e, 'sizes')} href="/#sizes" className="text-xl font-black text-brand-dark uppercase tracking-tight">Dumpster Sizes</Link>
            <Link onClick={(e) => scrollToSection(e, 'how-it-works')} href="/#how-it-works" className="text-xl font-black text-brand-dark uppercase tracking-tight">How It Works</Link>
            <Link onClick={(e) => scrollToSection(e, 'faq')} href="/#faq" className="text-xl font-black text-brand-dark uppercase tracking-tight">FAQ</Link>
-           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} aria-current={pathname.startsWith("/junk-removal") ? "page" : undefined} className="inline-flex items-center gap-3 text-xl font-black text-brand-primary uppercase tracking-tight"><HandHelping size={22} aria-hidden="true" /> Junk Removal <span className="rounded-full bg-brand-primary px-2 py-1 text-[10px] font-black tracking-wider text-white">NEW</span></Link>
+           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} aria-current={pathname.startsWith("/junk-removal") ? "page" : undefined} className="inline-flex items-center gap-3 text-xl font-black text-brand-primary uppercase tracking-tight">Junk Removal <HandHelping size={22} aria-hidden="true" /> <span className="rounded-full bg-brand-primary px-2 py-1 text-[10px] font-black tracking-wider text-white">NEW</span></Link>
            <div className="h-px bg-slate-100 w-full" />
            <a
              href={SUPPORT_PHONE_TEL}
