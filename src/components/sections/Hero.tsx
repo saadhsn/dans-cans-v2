@@ -48,6 +48,7 @@ export default function Hero() {
       setShowServiceToast(true);
       trackAdsConversion(ADS_CONVERSIONS.dumpsterLead);
 
+      window.dispatchEvent(new Event('danscans:close-mobile-menu'));
       const pricingSection = document.getElementById('sizes');
       if (pricingSection) {
         const offset = 80;
