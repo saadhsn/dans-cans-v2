@@ -210,7 +210,10 @@ export default function Navbar() {
             }`}
           >
             <HandHelping size={16} aria-hidden="true" />
-            Junk Removal
+            <span className="flex flex-col items-start gap-1 leading-none">
+              <span>Junk Removal</span>
+              <span className="text-[9px] font-black tracking-[0.22em] text-brand-primary">NEW</span>
+            </span>
           </Link>
         </div>
 
@@ -249,7 +252,13 @@ export default function Navbar() {
            <Link onClick={(e) => scrollToSection(e, 'sizes')} href="/#sizes" className="text-xl font-black text-brand-dark uppercase tracking-tight">Dumpster Sizes</Link>
            <Link onClick={(e) => scrollToSection(e, 'how-it-works')} href="/#how-it-works" className="text-xl font-black text-brand-dark uppercase tracking-tight">How It Works</Link>
            <Link onClick={(e) => scrollToSection(e, 'faq')} href="/#faq" className="text-xl font-black text-brand-dark uppercase tracking-tight">FAQ</Link>
-           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center gap-2 text-xl font-black text-brand-primary uppercase tracking-tight"><HandHelping size={20} aria-hidden="true" /> Junk Removal</Link>
+           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center gap-2 text-xl font-black text-brand-primary uppercase tracking-tight">
+             <HandHelping size={20} aria-hidden="true" />
+             <span className="flex flex-col items-start gap-1 leading-none">
+               <span>Junk Removal</span>
+               <span className="text-[10px] font-black tracking-[0.2em]">NEW</span>
+             </span>
+           </Link>
            <div className="h-px bg-slate-100 w-full" />
            <a
              href={SUPPORT_PHONE_TEL}
