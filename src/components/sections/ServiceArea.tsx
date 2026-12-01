@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, XCircle, Navigation, Search, Building2, Truck } from 'lucide-react';
-import { SERVICEABLE_ZIPS, SERVICED_TOWNS } from '../../data/serviceArea';
+import { SERVICEABLE_ZIPS, SERVICEABLE_ZIP_TOWNS, SERVICED_TOWNS } from '../../data/serviceArea';
 
 export default function ServiceArea() {
   const [zip, setZip] = useState("");
@@ -96,7 +96,7 @@ export default function ServiceArea() {
                     className="mt-6 p-4 rounded-xl bg-green-500/10 border border-green-500/50 flex items-center gap-3 text-green-400 font-bold"
                   >
                     <CheckCircle2 size={20} />
-                    Ready for delivery! We serve {zip}.
+                    Ready for delivery! We serve {SERVICEABLE_ZIP_TOWNS[zip]}, CT ({zip}).
                   </motion.div>
                 )}
                 {status === 'tooShort' && (
