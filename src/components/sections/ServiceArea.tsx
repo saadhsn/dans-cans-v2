@@ -51,7 +51,7 @@ export default function ServiceArea() {
             </h2>
             
             <p className="text-white/60 text-xl mb-12 max-w-lg leading-relaxed">
-              We provide 24-hour dumpster delivery across the local metro area. Enter your zip code to confirm.
+              Providing reliable dumpster rentals throughout Shelton, CT, and surrounding Connecticut communities. Enter your ZIP code to check availability.
             </p>
 
             <form onSubmit={checkZip} className="max-w-md mb-12">
