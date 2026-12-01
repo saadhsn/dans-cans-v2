@@ -111,6 +111,10 @@ export default function Hero() {
                 <span className="text-brand-primary">WITHOUT THE <br /> HASSLE.</span>
               </h1>
 
+              <p className="text-sm font-bold text-brand-primary mb-4">
+                Proudly Serving Shelton, CT &amp; Surrounding Communities
+              </p>
+
               <p className="text-slate-400 text-lg mb-10 max-w-lg leading-relaxed">
                 From home cleanouts to construction sites, Dans Cans provides 
                 transparent pricing and driveway-safe delivery.
