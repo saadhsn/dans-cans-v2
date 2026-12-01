@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { ShieldCheck, Truck, Zap, Trash2, CheckCircle2 } from 'lucide-react';
-import { SERVICEABLE_ZIPS } from '@/data/serviceArea';
+import { SERVICEABLE_ZIPS, SERVICEABLE_ZIP_TOWNS } from '@/data/serviceArea';
 import { ADS_CONVERSIONS, trackAdsConversion, trackCheckPricesClick } from '@/lib/gtag';
 
 export default function Hero() {
@@ -77,7 +77,7 @@ export default function Hero() {
         >
           <CheckCircle2 size={20} className="shrink-0 text-green-400" />
           <p className="text-sm font-black leading-tight">
-            Good news, we serve {confirmedZip}. Showing dumpster prices.
+            Good news! We serve {SERVICEABLE_ZIP_TOWNS[confirmedZip]}, CT ({confirmedZip}). Showing dumpster prices.
           </p>
         </motion.div>
       )}
@@ -147,7 +147,7 @@ export default function Hero() {
               </form>
               {status === 'valid' && (
                 <div className="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/50 flex items-center gap-3 text-green-400 font-bold">
-                  Ready for delivery! We serve {zipCode}.
+                  Ready for delivery! We serve {SERVICEABLE_ZIP_TOWNS[zipCode]}, CT ({zipCode}).
                 </div>
               )}
               {status === 'tooShort' && (
