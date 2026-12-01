@@ -1,55 +1,92 @@
 /**
- * MASTER SERVICE AREA LIST
- * Add every zip code where you currently deliver dumpsters.
+ * Serviceable delivery ZIP codes and their customer-facing city labels.
+ * 06513 covers both New Haven and East Haven. Norwalk is excluded.
  */
-export const SERVICEABLE_ZIPS = [
-  "06401", // Ansonia
-  "06403", // Beacon Falls
-  "06524", // Bethany
-  "06418", // Derby
-  "06612", // Easton
-  "06824", // Fairfield
-  "06460", // Milford
-  "06468", // Monroe
-  "06770", // Naugatuck
-  "06477", // Orange
-  "06478", // Oxford
-  "06712", // Prospect
-  "06484", // Shelton
-  "06488", // Southbury
-  "06614", // Stratford
-  "06611", // Trumbull
-  "06516", // West Haven
-  "06880", // Westport
-  "06525", // Woodbridge
-  "06483", // Seymour
-  "06470", // Newtown
-];
+export const SERVICEABLE_ZIP_TOWNS: Record<string, string> = {
+  "06401": "Ansonia",
+  "06403": "Beacon Falls",
+  "06418": "Derby",
+  "06460": "Milford",
+  "06461": "Milford",
+  "06468": "Monroe",
+  "06470": "Newtown",
+  "06473": "North Haven",
+  "06477": "Orange",
+  "06478": "Oxford",
+  "06482": "Sandy Hook",
+  "06483": "Seymour",
+  "06484": "Shelton",
+  "06488": "Southbury",
+  "06510": "New Haven",
+  "06511": "New Haven",
+  "06512": "East Haven",
+  "06513": "New Haven / East Haven",
+  "06514": "Hamden",
+  "06515": "New Haven",
+  "06516": "West Haven",
+  "06517": "Hamden",
+  "06518": "Hamden",
+  "06519": "New Haven",
+  "06524": "Bethany",
+  "06525": "Woodbridge",
+  "06604": "Bridgeport",
+  "06605": "Bridgeport",
+  "06606": "Bridgeport",
+  "06607": "Bridgeport",
+  "06608": "Bridgeport",
+  "06610": "Bridgeport",
+  "06611": "Trumbull",
+  "06612": "Easton",
+  "06614": "Stratford",
+  "06615": "Stratford",
+  "06712": "Prospect",
+  "06770": "Naugatuck",
+  "06798": "Woodbury",
+  "06801": "Bethel",
+  "06824": "Fairfield",
+  "06825": "Fairfield",
+  "06828": "Fairfield",
+  "06880": "Westport",
+  "06883": "Weston",
+  "06890": "Southport",
+  "06896": "Redding",
+  "06897": "Wilton",
+};
 
-/**
- * MAJOR TOWNS
- * This is used for the "Areas We Serve" list in the footer or elsewhere.
- */
+/** Shared by both ZIP checkers. */
+export const SERVICEABLE_ZIPS = Object.keys(SERVICEABLE_ZIP_TOWNS);
+
+/** Major municipalities listed in the Areas We Serve section. */
 export const SERVICED_TOWNS = [
   "Ansonia",
   "Beacon Falls",
   "Bethany",
+  "Bethel",
+  "Bridgeport",
   "Derby",
+  "East Haven",
   "Easton",
   "Fairfield",
+  "Hamden",
   "Milford",
   "Monroe",
   "Naugatuck",
+  "New Haven",
+  "Newtown",
+  "North Haven",
   "Orange",
   "Oxford",
   "Prospect",
+  "Redding",
+  "Seymour",
   "Shelton",
   "Southbury",
   "Stratford",
   "Trumbull",
   "West Haven",
+  "Weston",
   "Westport",
+  "Wilton",
   "Woodbridge",
-  "Seymour",
-  "Newtown"
+  "Woodbury",
 ];
