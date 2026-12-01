@@ -21,8 +21,13 @@ export default function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
+    const closeMobileMenu = () => setMobileMenuOpen(false);
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('danscans:close-mobile-menu', closeMobileMenu);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('danscans:close-mobile-menu', closeMobileMenu);
+    };
   }, []);
 
   // Helper function for smooth scrolling
