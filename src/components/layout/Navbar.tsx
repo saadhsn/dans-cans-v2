@@ -20,6 +20,7 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
+      setMobileMenuOpen(false);
     };
     const closeMobileMenu = () => setMobileMenuOpen(false);
     window.addEventListener('scroll', handleScroll);
