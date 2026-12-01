@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Phone, Truck, Menu, X, HandHelping } from 'lucide-react';
@@ -15,6 +15,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   // Handle scroll effect to change navbar background
   useEffect(() => {
@@ -30,6 +31,34 @@ export default function Navbar() {
       window.removeEventListener('danscans:close-mobile-menu', closeMobileMenu);
     };
   }, []);
+
+  // Dismiss the open mobile menu without altering its layout or links.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && navRef.current && !navRef.current.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleResize = () => {
+      if (window.matchMedia('(min-width: 1024px)').matches) setMobileMenuOpen(false);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileMenuOpen]);
 
   // Helper function for smooth scrolling
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string) => {
@@ -64,6 +93,7 @@ export default function Navbar() {
 
   return (
     <nav 
+      ref={navRef}
       className={`fixed top-0 w-full z-[100] transition-all duration-300 px-6 py-4 ${
         isScrolled 
           ? "bg-white/90 backdrop-blur-md shadow-md py-3" 
