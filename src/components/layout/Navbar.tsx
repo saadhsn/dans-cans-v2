@@ -105,7 +105,7 @@ export default function Navbar() {
         <Link href="/" onClick={handleBrandClick} className="flex flex-col items-start gap-2 group">
           <div className="flex items-start gap-3">
             <div className="bg-brand-primary p-2 rounded-xl shadow-lg shadow-brand-primary/20 transition-transform group-hover:scale-110">
-              <Truck className="text-white" size={24} strokeWidth={3} />
+              <Truck className="text-brand-on-primary" size={24} strokeWidth={3} />
             </div>
           {LOGO_VARIANT === 'between' && (
             <div className="relative h-10 w-32">
@@ -251,7 +251,7 @@ export default function Navbar() {
           >
             <HandHelping size={16} className="text-brand-primary" aria-hidden="true" />
             Junk Removal
-            <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[9px] font-black tracking-wider text-white">NEW</span>
+            <span className="rounded-full bg-brand-primary px-2 py-0.5 text-[9px] font-black tracking-wider text-brand-on-primary">NEW</span>
           </Link>
         </div>
 
@@ -291,7 +291,7 @@ export default function Navbar() {
            <Link onClick={(e) => scrollToSection(e, 'sizes')} href="/#sizes" className="text-xl font-black text-brand-dark uppercase tracking-tight">Dumpster Sizes</Link>
            <Link onClick={(e) => scrollToSection(e, 'how-it-works')} href="/#how-it-works" className="text-xl font-black text-brand-dark uppercase tracking-tight">How It Works</Link>
            <Link onClick={(e) => scrollToSection(e, 'faq')} href="/#faq" className="text-xl font-black text-brand-dark uppercase tracking-tight">FAQ</Link>
-           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} aria-current={pathname.startsWith("/junk-removal") ? "page" : undefined} className="inline-flex items-center gap-3 text-xl font-black text-brand-primary uppercase tracking-tight">Junk Removal <HandHelping size={22} aria-hidden="true" /> <span className="rounded-full bg-brand-primary px-2 py-1 text-[10px] font-black tracking-wider text-white">NEW</span></Link>
+           <Link href="/junk-removal/" onClick={() => setMobileMenuOpen(false)} aria-current={pathname.startsWith("/junk-removal") ? "page" : undefined} className="inline-flex items-center gap-3 text-xl font-black text-brand-primary uppercase tracking-tight">Junk Removal <HandHelping size={22} aria-hidden="true" /> <span className="rounded-full bg-brand-primary px-2 py-1 text-[10px] font-black tracking-wider text-brand-on-primary">NEW</span></Link>
            <div className="h-px bg-slate-100 w-full" />
            <a
              href={SUPPORT_PHONE_TEL}

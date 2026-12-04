@@ -80,7 +80,7 @@ export default function ServiceArea() {
                 />
                 <button 
                   type="submit"
-                  className="absolute right-2 top-2 bottom-2 bg-brand-primary text-white px-6 rounded-xl font-black flex items-center gap-2 hover:scale-105 active:scale-95 transition-all"
+                  className="absolute right-2 top-2 bottom-2 bg-brand-primary text-brand-on-primary px-6 rounded-xl font-black flex items-center gap-2 hover:scale-105 active:scale-95 transition-all"
                 >
                   <Search size={18} />
                   Check
@@ -181,7 +181,7 @@ export default function ServiceArea() {
                 >
                    <div className="w-20 h-20 md:w-28 md:h-28 bg-brand-primary rounded-full blur-[70px] opacity-20 animate-pulse" />
                    <div className="relative w-14 h-14 md:w-20 md:h-20 bg-brand-primary rounded-3xl flex items-center justify-center shadow-2xl shadow-brand-primary/50 rotate-12">
-                      <Navigation className="w-6 h-6 md:w-[34px] md:h-[34px] text-white -rotate-12" />
+                      <Navigation className="w-6 h-6 md:w-[34px] md:h-[34px] text-brand-on-primary -rotate-12" />
                    </div>
                 </div>
               </div>

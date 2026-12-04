@@ -124,7 +124,7 @@ export default function SizeGrid() {
                   });
                   trackAdsConversion(ADS_CONVERSIONS.dumpsterLead);
                 }}
-                className="w-full bg-brand-dark text-white group-hover:bg-brand-primary py-4 rounded-xl font-black transition-all flex items-center justify-center gap-2 uppercase tracking-tight text-sm active:scale-95 shadow-lg shadow-brand-dark/10 group-hover:shadow-brand-primary/20"
+                className="w-full bg-brand-dark text-white group-hover:bg-brand-primary group-hover:text-brand-on-primary py-4 rounded-xl font-black transition-all flex items-center justify-center gap-2 uppercase tracking-tight text-sm active:scale-95 shadow-lg shadow-brand-dark/10 group-hover:shadow-brand-primary/20"
               >
                 Rent Now <ChevronRight size={16} />
               </a>

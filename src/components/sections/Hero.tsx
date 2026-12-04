@@ -67,7 +67,7 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative min-h-[90vh] bg-[#0B1221] text-white flex items-center pt-20 overflow-hidden">
+    <section className="relative min-h-[90vh] bg-brand-surface text-white flex items-center pt-20 overflow-hidden">
       {showServiceToast && (
         <motion.div
           role="status"
@@ -100,7 +100,7 @@ export default function Hero() {
               </div>
 
               <div className="flex items-center gap-3 mb-3">
-                <span className="bg-gradient-to-r from-brand-primary to-orange-400 text-white px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest shadow-lg shadow-brand-primary/30 inline-flex items-center gap-2 ring-1 ring-white/10">
+                <span className="bg-gradient-to-r from-brand-primary to-brand-highlight text-brand-on-primary px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest shadow-lg shadow-brand-primary/30 inline-flex items-center gap-2 ring-1 ring-white/10">
                   <Trash2 size={14} className="text-white/90" />
                   Talkin’ Trash?
                 </span>
@@ -146,7 +146,7 @@ export default function Hero() {
                   autoComplete="postal-code"
                   maxLength={5}
                 />
-                <button type="submit" className="bg-brand-primary hover:bg-orange-600 text-white font-black px-8 py-4 rounded-xl transition-all uppercase italic">
+                <button type="submit" className="bg-brand-primary hover:bg-brand-primary text-brand-on-primary font-black px-8 py-4 rounded-xl transition-all uppercase italic">
                   Check Prices
                 </button>
               </form>

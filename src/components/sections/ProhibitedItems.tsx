@@ -111,7 +111,7 @@ export default function ProhibitedItems() {
         >
           <div className="flex items-center gap-4">
             <div className="bg-brand-primary p-3 rounded-full">
-              <Zap size={24} className="text-white" />
+              <Zap size={24} className="text-brand-on-primary" />
             </div>
             <div>
               <p className="font-bold text-lg">Not sure about an item?</p>

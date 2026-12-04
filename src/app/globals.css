@@ -4,6 +4,9 @@
   --color-brand-primary: rgb(var(--brand-primary));
   --color-brand-dark: rgb(var(--brand-dark));
   --color-brand-accent: rgb(var(--brand-accent));
+  --color-brand-surface: rgb(var(--hero-surface));
+  --color-brand-highlight: rgb(var(--brand-highlight));
+  --color-brand-on-primary: rgb(var(--brand-on-primary));
 }
 
 /* 1. SAFETY (Default - Orange) */
@@ -13,10 +16,15 @@
   --brand-accent: 253 186 116; /* #fdba74 */
   --hero-bg: 15 23 42;         /* Dark Navy */
   --hero-text: 255 255 255;    /* White text */
+  --hero-surface: 11 18 33;    /* Original #0B1221 background */
+  --brand-highlight: 251 146 60; /* Original orange-400 gradient */
+  --brand-on-primary: 255 255 255;
 }
 
 /* 2. ECO (Green) */
 [data-theme='eco'] {
+  --hero-surface: 6 20 12;
+  --brand-highlight: 134 239 172;
   --brand-primary: 22 163 74;  /* #16a34a */
   --brand-dark: 6 20 12;
   --brand-accent: 187 247 208;
@@ -26,6 +34,8 @@
 
 /* 3. MIDNIGHT (Blue) */
 [data-theme='midnight'] {
+  --hero-surface: 8 10 24;
+  --brand-highlight: 96 165 250;
   --brand-primary: 37 99 235;  /* #2563eb */
   --brand-dark: 8 10 24;
   --brand-accent: 191 219 254;
@@ -35,6 +45,9 @@
 
 /* 4. INDUSTRIAL (Yellow) */
 [data-theme='industrial'] {
+  --hero-surface: 24 24 27;
+  --brand-highlight: 253 224 71;
+  --brand-on-primary: 15 23 42;
   --brand-primary: 202 138 4;  /* #ca8a04 */
   --brand-dark: 24 24 27;
   --brand-accent: 254 240 138;
@@ -44,11 +57,43 @@
 
 /* 5. SERVICE (Light - Red) */
 [data-theme='service'] {
+  --hero-surface: 15 23 42;
+  --brand-highlight: 248 113 113;
   --brand-primary: 220 38 38;   /* #dc2626 */
   --brand-dark: 15 23 42;      /* Navy */
   --brand-accent: 254 226 226; /* Red-100 */
   --hero-bg: 255 255 255;      /* WHITE BACKGROUND */
   --hero-text: 15 23 42;       /* DARK TEXT */
+}
+
+/* 6. ELECTRIC AQUA: Midnight navy and electric aqua */
+[data-theme='electric-aqua'] {
+  --brand-primary: 53 212 232;   /* #35D4E8 */
+  --brand-dark: 11 19 43;        /* #0B132B */
+  --brand-accent: 165 243 252;
+  --brand-highlight: 128 230 245;
+  --brand-on-primary: 11 19 43;
+  --hero-surface: 11 19 43;
+}
+
+/* 7. ELECTRIC LIME: Graphite and electric lime */
+[data-theme='electric-lime'] {
+  --brand-primary: 197 235 69;   /* #C5EB45 */
+  --brand-dark: 24 24 27;        /* #18181B */
+  --brand-accent: 231 250 170;
+  --brand-highlight: 217 252 105;
+  --brand-on-primary: 24 24 27;
+  --hero-surface: 24 24 27;
+}
+
+/* 8. CHAMPAGNE COPPER: Deep slate and copper */
+[data-theme='copper'] {
+  --brand-primary: 214 166 110;  /* #D6A66E */
+  --brand-dark: 24 45 56;        /* #182D38 */
+  --brand-accent: 247 222 192;
+  --brand-highlight: 235 200 154;
+  --brand-on-primary: 24 45 56;
+  --hero-surface: 24 45 56;
 }
 
 body {

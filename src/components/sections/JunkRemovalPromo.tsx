@@ -14,7 +14,7 @@ export default function JunkRemovalPromo() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6 }}
-          className="relative isolate overflow-hidden rounded-[2.5rem] bg-[#0B1221] text-white shadow-2xl"
+          className="relative isolate overflow-hidden rounded-[2.5rem] bg-brand-surface text-white shadow-2xl"
         >
           <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-40 h-[28rem] w-[28rem] rounded-full bg-brand-primary/20 blur-[110px]" />
           <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16 lg:p-16">
@@ -35,7 +35,7 @@ export default function JunkRemovalPromo() {
               <Link
                 href="/junk-removal/"
                 onClick={() => trackEvent("junk_removal_page_click", { cta_location: "home_promo" })}
-                className="inline-flex items-center justify-center gap-3 rounded-xl bg-brand-primary px-8 py-4 text-sm font-black uppercase tracking-wide text-white shadow-lg shadow-brand-primary/20 transition-transform hover:-translate-y-0.5 hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/40"
+                className="inline-flex items-center justify-center gap-3 rounded-xl bg-brand-primary px-8 py-4 text-sm font-black uppercase tracking-wide text-brand-on-primary shadow-lg shadow-brand-primary/20 transition-transform hover:-translate-y-0.5 hover:bg-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/40"
               >
                 Explore Junk Removal <ArrowUpRight size={18} />
               </Link>
@@ -50,7 +50,7 @@ export default function JunkRemovalPromo() {
                 <p className="mt-2 text-sm font-medium text-slate-400">We drop off the dumpster. You fill it at your pace.</p>
               </div>
               <div className="rounded-[1.75rem] border border-brand-primary/30 bg-brand-primary/10 p-6 backdrop-blur-sm">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-primary text-white">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-primary text-brand-on-primary">
                   <HandHelping size={26} />
                 </div>
                 <h3 className="flex items-center gap-2 text-xl font-black uppercase italic">

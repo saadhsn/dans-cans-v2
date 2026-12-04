@@ -69,7 +69,7 @@ function PhoneCTA({ location, label, secondary = false }: { location: string; la
       className={
         secondary
           ? "inline-flex items-center justify-center gap-3 rounded-xl border border-white/25 bg-white/10 px-7 py-4 text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
-          : "inline-flex items-center justify-center gap-3 rounded-xl bg-brand-primary px-7 py-4 text-sm font-black uppercase tracking-wide text-white shadow-lg shadow-brand-primary/20 transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/40"
+          : "inline-flex items-center justify-center gap-3 rounded-xl bg-brand-primary px-7 py-4 text-sm font-black uppercase tracking-wide text-brand-on-primary shadow-lg shadow-brand-primary/20 transition-colors hover:bg-brand-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/40"
       }
     >
       <Phone size={18} aria-hidden="true" /> {label}
@@ -80,7 +80,7 @@ function PhoneCTA({ location, label, secondary = false }: { location: string; la
 export default function JunkRemovalPage() {
   return (
     <main>
-      <section className="relative isolate overflow-hidden bg-[#0B1221] pb-20 pt-40 text-white md:pb-28 md:pt-48">
+      <section className="relative isolate overflow-hidden bg-brand-surface pb-20 pt-40 text-white md:pb-28 md:pt-48">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-4 h-[30rem] w-[30rem] rounded-full bg-brand-primary/15 blur-[115px]" />
         <div className="container relative mx-auto px-6">
           <motion.div
@@ -269,7 +269,7 @@ export default function JunkRemovalPage() {
 
       <section className="bg-slate-50 px-6 pb-20 pt-6 md:pb-28">
         <div className="container mx-auto">
-          <div className="rounded-[2.5rem] bg-[#0B1221] p-8 text-center text-white sm:p-12 md:p-16">
+          <div className="rounded-[2.5rem] bg-brand-surface p-8 text-center text-white sm:p-12 md:p-16">
             <h2 className="text-4xl font-black uppercase italic tracking-tighter md:text-6xl">
               READY TO <span className="text-brand-primary">CLEAR IT OUT?</span>
             </h2>
