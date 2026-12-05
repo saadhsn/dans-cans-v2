@@ -45,14 +45,25 @@ const subscribeMotion = (onChange: () => void) => {
 };
 const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const steps = [
-  { title: "WE ROLL IN.", eyebrow: "01 / ARRIVAL", body: "A dedicated roll-off truck arrives with your container." },
-  { title: "WE DROP IT OFF.", eyebrow: "02 / DELIVERY", body: "Watch the dumpster lower from the truck onto the driveway." },
-  { title: "YOU GET TO WORK.", eyebrow: "03 / READY", body: "The truck pulls away. Your dumpster is ready to fill." },
+const rentalSteps = [
+  { title: "WE PULL INTO YOUR DRIVEWAY.", eyebrow: "01 / ARRIVAL", body: "Our truck pulls up to your home with a clean roll-off dumpster.", short: "Arrive" },
+  { title: "WE SET IT DOWN CAREFULLY.", eyebrow: "02 / DROP-OFF", body: "Your dumpster is placed on your driveway, ready for your project.", short: "Drop off" },
+  { title: "YOU LOAD AT YOUR PACE.", eyebrow: "03 / LOAD UP", body: "Fill the dumpster during your rental with household junk, debris, or project waste.", short: "Load" },
+  { title: "WE RETURN FOR PICKUP.", eyebrow: "04 / PICKUP", body: "When your rental ends, our truck returns for your loaded dumpster.", short: "Pick up" },
+  { title: "JUNK GONE. DRIVEWAY CLEAR.", eyebrow: "05 / ALL DONE", body: "We haul the filled container away. The cleanup is complete.", short: "Done" },
+] as const;
+
+const junkSteps = [
+  { title: "WE ARRIVE AT YOUR HOME.", eyebrow: "01 / ARRIVAL", body: "Talk with us about what needs to go, and we'll coordinate the pickup.", short: "Arrive" },
+  { title: "WE GET READY TO HAUL.", eyebrow: "02 / SETUP", body: "Our crew prepares to safely remove unwanted items from your property.", short: "Set up" },
+  { title: "OUR CREW HANDLES THE LOADING.", eyebrow: "03 / LOAD UP", body: "Let our team handle the heavy lifting while you get your space back.", short: "Load" },
+  { title: "EVERYTHING GETS COLLECTED.", eyebrow: "04 / PICKUP", body: "The loaded material is collected for hauling away.", short: "Collect" },
+  { title: "YOUR SPACE IS CLEARED.", eyebrow: "05 / ALL DONE", body: "We take the unwanted items away. One less thing on your list.", short: "Done" },
 ] as const;
 
 export default function Hero3DPreview() {
   const [palette, setPalette] = useState<ThemeKey>("dusk");
+  const [serviceMode, setServiceMode] = useState<"rental" | "junk">("rental");
   const [heroBackground, setHeroBackground] = useState<"svg" | "photo">("svg");
   const [zip, setZip] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -149,7 +160,7 @@ export default function Hero3DPreview() {
     stopPlayback();
     const from = storyProgress >= 0.99 ? 0 : storyProgress;
     const startedAt = performance.now();
-    const duration = Math.max(1, 8500 * (1 - from));
+    const duration = Math.max(1, 13600 * (1 - from));
     setPlaying(true);
     const tick = (now: number) => {
       const fraction = Math.min(1, Math.max(0, (now - startedAt) / duration));
@@ -180,7 +191,8 @@ export default function Hero3DPreview() {
     };
   }, []);
 
-  const stageIndex = storyProgress < 0.29 ? 0 : storyProgress < 0.67 ? 1 : 2;
+  const steps = serviceMode === "rental" ? rentalSteps : junkSteps;
+  const stageIndex = storyProgress < .18 ? 0 : storyProgress < .4 ? 1 : storyProgress < .71 ? 2 : storyProgress < .93 ? 3 : 4;
   const stage = steps[stageIndex];
 
   return (
@@ -371,7 +383,7 @@ export default function Hero3DPreview() {
       <section
         id="delivery-story"
         ref={storyRef}
-        className="relative h-[270svh] bg-[#0b1726] text-white sm:h-[290svh]"
+        className="relative h-[375svh] bg-[#0b1726] text-white sm:h-[395svh]"
       >
         <div
           className="sticky top-0 flex h-svh flex-col overflow-hidden"
@@ -383,19 +395,38 @@ export default function Hero3DPreview() {
         >
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">THE DELIVERY EXPERIENCE</span>
+              <span className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">FROM OUR DRIVEWAY TO YOURS · INTERACTIVE STORY</span>
               <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-slate-200">
                 {reduced ? "Reduced-motion preview" : "Scroll, play, or select a stage"}
               </span>
             </div>
-            <h2 className="mt-4 text-3xl font-black uppercase italic tracking-tight sm:text-5xl lg:text-6xl">
-              FROM OUR TRUCK <span className="text-orange-400">TO YOUR DRIVEWAY.</span>
+            <h2 className="mt-4 max-w-5xl text-3xl font-black uppercase italic tracking-tight sm:text-5xl lg:text-6xl">
+              A REAL HOME. <span className="text-orange-400">A REAL CLEANUP.</span>
             </h2>
+            <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Select a service experience">
+              <button
+                type="button"
+                onClick={() => { stopPlayback(); setServiceMode("rental"); }}
+                aria-pressed={serviceMode === "rental"}
+                className={"rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-colors " +
+                  (serviceMode === "rental" ? "border-orange-400 bg-orange-500 text-white" : "border-white/20 bg-slate-950/55 text-slate-200 hover:bg-white/10")}
+              >Dumpster rental · You load</button>
+              <button
+                type="button"
+                onClick={() => { stopPlayback(); setServiceMode("junk"); }}
+                aria-pressed={serviceMode === "junk"}
+                className={"rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-colors " +
+                  (serviceMode === "junk" ? "border-orange-400 bg-orange-500 text-white" : "border-white/20 bg-slate-950/55 text-slate-200 hover:bg-white/10")}
+              >Junk removal · We load</button>
+            </div>
+            <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-slate-300">
+              Concept illustration: the same container is used to demonstrate both service journeys; actual equipment and scheduling may differ.
+            </p>
           </div>
 
           <div className="relative mx-auto min-h-0 w-full max-w-[1400px] flex-1">
             {available && storyReady ? (
-              <DeliverySequence progress={storyProgress} accent={theme.model} reducedMotion={reduced} active={storyActive} />
+              <DeliverySequence progress={storyProgress} accent={theme.model} reducedMotion={reduced} active={storyActive} service={serviceMode} />
             ) : (
               <div className="flex h-full items-center justify-center">
                 <Image src="/hero-can.png" width={520} height={440} alt="Dan's Cans dumpster" className="max-h-[80%] w-auto object-contain" />
@@ -426,13 +457,13 @@ export default function Hero3DPreview() {
               onChange={(event) => { stopPlayback(); seekStory(Number(event.target.value) / 100); }}
               className="mt-2 w-full cursor-pointer accent-orange-500"
             />
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
               {steps.map((item, index) => (
                 <button key={item.eyebrow} type="button" aria-pressed={stageIndex === index}
-                  onClick={() => { stopPlayback(); seekStory([0.13, 0.49, 0.88][index], "smooth"); }}
+                  onClick={() => { stopPlayback(); seekStory([.09, .29, .56, .83, .97][index], "smooth"); }}
                   className={"rounded-lg border px-1.5 py-2 text-[10px] font-black uppercase tracking-wide sm:text-xs " +
                     (stageIndex === index ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10")}>
-                  {item.eyebrow.replace(" / ", " · ")}
+                  <span className="hidden sm:inline">{item.eyebrow.replace(" / ", " · ")}</span><span className="sm:hidden">{item.short}</span>
                 </button>
               ))}
             </div>
@@ -446,8 +477,8 @@ export default function Hero3DPreview() {
             >
               <div className="h-full rounded-full bg-orange-400" style={{ width: (storyProgress * 100) + "%" }} />
             </div>
-            <div className="mt-3 flex justify-between text-[10px] font-black uppercase tracking-wide text-slate-300">
-              <span>Arrival</span><span>Drop-off</span><span>Ready</span>
+            <div className="mt-3 flex justify-between text-[9px] font-black uppercase tracking-wide text-slate-300 sm:text-[10px]">
+              <span>Driveway</span><span>Drop-off</span><span>Loading</span><span>Pickup</span><span>All clear</span>
             </div>
           </div>
         </div>
@@ -455,10 +486,10 @@ export default function Hero3DPreview() {
 
       <section className="border-t border-white/10 bg-[#08111e] px-5 py-14 text-white sm:px-8">
         <div className="mx-auto max-w-5xl">
-          <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-300">3D LAB · VERSION 3</span>
+          <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-300">3D LAB · VERSION 4</span>
           <h2 className="mt-3 text-3xl font-black uppercase italic sm:text-4xl">More than a moving background.</h2>
           <p className="mt-4 max-w-3xl text-slate-300">
-            This version adds a cinematic truck entrance, visible dumpster branding, and a delivery demonstration with playback, stage selection, and timeline scrubbing.
+            This version takes the story to a residential driveway: a truck arrives at a house, lowers the container, two people load junk, and the truck returns to collect the filled dumpster. Switch between rental and junk-removal storytelling, or scrub through five stages.
             These are custom procedural models—not photographs or a final photorealistic truck asset.
             We will review them before deciding what belongs on the real homepage.
           </p>
