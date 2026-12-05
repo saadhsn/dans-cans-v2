@@ -192,7 +192,7 @@ export default function Hero3DPreview() {
           backgroundImage: [
             "linear-gradient(90deg, " + theme.background + "f5 0%, " + theme.background + "de 35%, " + theme.background + "77 76%, " + theme.background + "95 100%)",
             "radial-gradient(ellipse 65% 70% at 75% 38%, " + theme.shine + "51, transparent 73%)",
-            "url('/3d-industrial-backdrop.svg')",
+            "url('/3d-cinematic-backdrop.svg')",
           ].join(", "),
           backgroundSize: "cover",
           backgroundPosition: "center",
@@ -356,7 +356,7 @@ export default function Hero3DPreview() {
         <div
           className="sticky top-0 flex h-svh flex-col overflow-hidden"
           style={{
-            backgroundImage: "linear-gradient(180deg, #091522bb 0%, #07121bcc 100%), url('/3d-industrial-backdrop.svg')",
+            backgroundImage: "linear-gradient(180deg, #091522bb 0%, #07121bcc 100%), url('/3d-cinematic-backdrop.svg')",
             backgroundPosition: "center",
             backgroundSize: "cover",
           }}

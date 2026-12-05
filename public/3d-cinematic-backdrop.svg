@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
+<defs>
+  <linearGradient id="sky" x1="200" y1="0" x2="1600" y2="980" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#07172a"/><stop offset=".4" stop-color="#142036"/><stop offset=".72" stop-color="#36374a"/><stop offset="1" stop-color="#102034"/>
+  </linearGradient>
+  <radialGradient id="afterglow" cx="0" cy="0" r="1" gradientTransform="translate(1485 355) rotate(160) scale(940 565)">
+    <stop stop-color="#ff9c4b" stop-opacity=".85"/>
+    <stop offset=".25" stop-color="#c16b50" stop-opacity=".46"/>
+    <stop offset=".6" stop-color="#7f4f63" stop-opacity=".24"/>
+    <stop offset="1" stop-color="#07182a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="asphalt" x1="1100" y1="590" x2="1060" y2="1080" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#192b39"/><stop offset=".46" stop-color="#0e1b2a"/><stop offset="1" stop-color="#091322"/>
+  </linearGradient>
+  <linearGradient id="wetLight" x1="1230" y1="575" x2="1480" y2="1060" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ff9952" stop-opacity=".38"/><stop offset=".42" stop-color="#d77c45" stop-opacity=".12"/><stop offset="1" stop-color="#e99f64" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="bulb" cx="0" cy="0" r="1"><stop stop-color="#ffe1a1" stop-opacity=".7"/><stop offset="1" stop-color="#ffc064" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<rect width="1920" height="1080" fill="url(#afterglow)"/>
+<!-- Low-contrast layered storm clouds -->
+<g opacity=".43" fill="#0a1b31">
+  <path d="M0 150c205-93 305 45 449-20 136-62 254-54 340-2 194 117 316-12 466-75 120-50 258-16 367 32 122 54 198-24 298-57V0H0z"/>
+  <path d="M0 301c197-55 306 47 444 14 178-42 233-130 385-51 146 74 294-45 411-37 204 15 241 78 412 28 126-38 186-1 268 20v-84c-204-81-401-98-587-42-229 62-458-27-700-39C412 102 190 137 0 199z"/>
+</g>
+<g opacity=".28" fill="#7e4b4e">
+  <path d="M607 287c190 32 347-10 475-4 109 3 191 57 282 24 140-50 283-37 462 30l94-71c-133-80-307-94-480-54-90 22-187-40-301-45-190-5-372 66-532 31z"/>
+</g>
+<!-- distant industrial skyline / light masts -->
+<path d="M0 558h154v-30h140v25h72v-18h182v34h190v-38h153v27h205v-25h140v22h77v-32h206v24h86v-29h235v62H0z" fill="#172536" opacity=".75"/>
+<path d="M0 593h1920v56H0z" fill="#111e2b" opacity=".83"/>
+<g fill="#111d2a" opacity=".8">
+  <rect x="230" y="442" width="14" height="158"/><rect x="240" y="442" width="64" height="8"/>
+  <rect x="735" y="415" width="13" height="192"/><rect x="742" y="415" width="87" height="8"/>
+  <path d="M1020 591V437h16v153zM1024 445l101-64 7 8-94 67z"/>
+</g>
+<!-- Detailed right-side warehouse, darker than actual text / graphic area. -->
+<g>
+  <path d="M1440 350h480v324h-480z" fill="#111b29"/>
+  <path d="M1422 354l158-93h340v93z" fill="#0b1524"/>
+  <path d="M1450 365h470v294h-470z" fill="#203143"/>
+  <path d="M1458 365h10v294h-10zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7zm50 0h7v294h-7z" fill="#102234"/>
+  <rect x="1516" y="446" width="151" height="205" fill="#080f1b"/>
+  <rect x="1526" y="456" width="131" height="195" fill="#2b2622"/>
+  <path d="M1526 476h131v6h-131zm0 53h131v6h-131zm0 53h131v6h-131z" fill="#dba16c" opacity=".55"/>
+  <rect x="1730" y="408" width="157" height="243" fill="#080f19"/>
+  <rect x="1739" y="420" width="139" height="231" fill="#7c5439" opacity=".63"/>
+  <path d="M1739 465h139v6h-139zm0 61h139v6h-139zm0 61h139v6h-139z" fill="#ffc27f" opacity=".5"/>
+  <path d="M1440 355h480" stroke="#4d6270" stroke-width="7"/>
+  <path d="M1424 341h496" stroke="#13283c" stroke-width="17"/>
+</g>
+<g>
+  <path d="M1494 420v26M1700 383v34M1842 380v34" stroke="#5e7280" stroke-width="6"/>
+  <ellipse cx="1494" cy="460" rx="110" ry="100" fill="url(#bulb)" opacity=".23"/>
+  <ellipse cx="1700" cy="433" rx="85" ry="100" fill="url(#bulb)" opacity=".25"/>
+  <ellipse cx="1842" cy="433" rx="95" ry="100" fill="url(#bulb)" opacity=".27"/>
+  <rect x="1482" y="443" width="24" height="11" rx="2" fill="#ffe0a7"/>
+  <rect x="1688" y="416" width="24" height="11" rx="2" fill="#ffe0a7"/>
+  <rect x="1830" y="416" width="24" height="11" rx="2" fill="#ffe0a7"/>
+</g>
+<path d="M0 629h1920v451H0z" fill="url(#asphalt)"/>
+<path d="M0 633h1920v447H0z" fill="url(#wetLight)"/>
+<!-- Perspective cracks / puddles and wet reflections -->
+<g opacity=".31" stroke-linecap="round">
+  <path d="M1280 655l160 425M1010 655l-83 425M730 656L240 1080M1490 650l430 357" stroke="#98aabe" stroke-width="4"/>
+  <path d="M0 728h1920M0 897h1920" stroke="#a5b8ca" stroke-width="2"/>
+  <path d="M1110 793l170 18 110-2 220 29M840 924l280 32 175-12M1420 980l220 24" stroke="#dc976c" stroke-width="6"/>
+  <path d="M1245 737h410M1078 768h238M1370 888h340M1320 934h330M945 1052h530" stroke="#f8ad72" stroke-width="3"/>
+</g>
+<g opacity=".36">
+  <path d="M1470 654l100 1-25 405-140 20z" fill="#b67346" opacity=".16"/>
+  <path d="M1760 662l115-8 45 406-240 20z" fill="#edab5f" opacity=".15"/>
+</g>
+<rect width="1920" height="1080" fill="#07101d" opacity=".12"/>
+</svg>
