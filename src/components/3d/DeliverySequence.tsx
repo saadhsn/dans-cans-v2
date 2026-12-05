@@ -9,6 +9,7 @@ type DeliverySequenceProps = {
   progress: number;
   accent: string;
   reducedMotion: boolean;
+  active: boolean;
 };
 
 function TruckBody({ tilt }: { tilt: number }) {
@@ -128,7 +129,7 @@ function DeliveryRig({ progress, accent, reducedMotion }: DeliverySequenceProps)
     const arrived = ease(clamp(p / 0.28, 0, 1));
     const lowered = ease(clamp((p - 0.29) / 0.36, 0, 1));
     const departed = ease(clamp((p - 0.66) / 0.34, 0, 1));
-    const truckX = -8.6 * (1 - arrived) + 8.2 * departed;
+    const truckX = -6.0 * (1 - arrived) + 8.2 * departed;
     const binX = p < 0.29 ? truckX - 0.95 : THREE.MathUtils.lerp(-0.95, -2.5, lowered);
     const binY = THREE.MathUtils.lerp(1.14, -0.16, lowered);
     const unloadingTilt = Math.sin(lowered * Math.PI) * 0.16;
@@ -145,10 +146,10 @@ function DeliveryRig({ progress, accent, reducedMotion }: DeliverySequenceProps)
 
   return (
     <>
-      <group ref={truck} position={[-8.6, 0, 0]}>
+      <group ref={truck} position={[-6.0, 0, 0]}>
         <TruckBody tilt={Math.sin(unload * Math.PI)} />
       </group>
-      <group ref={dumpster} position={[-9.55, 1.14, 0]}>
+      <group ref={dumpster} position={[-6.95, 1.14, 0]}>
         <RollOffDumpster accent={accent} />
       </group>
     </>
@@ -158,6 +159,7 @@ function DeliveryRig({ progress, accent, reducedMotion }: DeliverySequenceProps)
 export default function DeliverySequence(props: DeliverySequenceProps) {
   return (
     <Canvas
+      frameloop={props.active ? "always" : "demand"}
       dpr={[1, 1.4]}
       camera={{ position: [6.5, 3.7, 11.5], fov: 41, near: 0.1, far: 100 }}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
