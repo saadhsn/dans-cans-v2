@@ -158,6 +158,7 @@ export default function Hero3DPreview() {
   };
   const playDelivery = () => {
     stopPlayback();
+    if (reduced) { seekStory(1); return; }
     const from = storyProgress >= 0.99 ? 0 : storyProgress;
     const startedAt = performance.now();
     const duration = Math.max(1, 13600 * (1 - from));
@@ -393,33 +394,33 @@ export default function Hero3DPreview() {
             backgroundSize: "cover",
           }}
         >
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-[4.75rem] sm:px-8 sm:pt-24 lg:pt-28">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">FROM OUR DRIVEWAY TO YOURS · INTERACTIVE STORY</span>
               <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-slate-200">
                 {reduced ? "Reduced-motion preview" : "Scroll, play, or select a stage"}
               </span>
             </div>
-            <h2 className="mt-4 max-w-5xl text-3xl font-black uppercase italic tracking-tight sm:text-5xl lg:text-6xl">
+            <h2 className="mt-2 max-w-5xl text-[clamp(1.45rem,5.6vw,2.5rem)] font-black uppercase italic tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl">
               A REAL HOME. <span className="text-orange-400">A REAL CLEANUP.</span>
             </h2>
-            <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Select a service experience">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:flex-wrap" role="group" aria-label="Select a service experience">
               <button
                 type="button"
                 onClick={() => { stopPlayback(); setServiceMode("rental"); }}
                 aria-pressed={serviceMode === "rental"}
-                className={"rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-colors " +
+                className={"rounded-xl border px-2 py-2 text-[10px] font-black uppercase tracking-wide transition-colors sm:px-4 sm:py-2.5 sm:text-xs " +
                   (serviceMode === "rental" ? "border-orange-400 bg-orange-500 text-white" : "border-white/20 bg-slate-950/55 text-slate-200 hover:bg-white/10")}
-              >Dumpster rental · You load</button>
+              ><span className="sm:hidden">Dumpster rental</span><span className="hidden sm:inline">Dumpster rental · You load</span></button>
               <button
                 type="button"
                 onClick={() => { stopPlayback(); setServiceMode("junk"); }}
                 aria-pressed={serviceMode === "junk"}
-                className={"rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-wide transition-colors " +
+                className={"rounded-xl border px-2 py-2 text-[10px] font-black uppercase tracking-wide transition-colors sm:px-4 sm:py-2.5 sm:text-xs " +
                   (serviceMode === "junk" ? "border-orange-400 bg-orange-500 text-white" : "border-white/20 bg-slate-950/55 text-slate-200 hover:bg-white/10")}
-              >Junk removal · We load</button>
+              ><span className="sm:hidden">Junk removal</span><span className="hidden sm:inline">Junk removal · We load</span></button>
             </div>
-            <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-slate-300">
+            <p className="mt-1 max-w-2xl text-[10px] leading-relaxed text-slate-300 sm:mt-2 sm:text-[11px]">
               Concept illustration: the same container is used to demonstrate both service journeys; actual equipment and scheduling may differ.
             </p>
           </div>
@@ -434,15 +435,15 @@ export default function Hero3DPreview() {
             )}
           </div>
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-9 sm:px-8 lg:pb-14">
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-3 sm:px-8 sm:pb-9 lg:pb-14">
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-orange-300" aria-live="polite">{stage.eyebrow}</p>
-            <h3 className="mt-1 text-3xl font-black uppercase italic sm:text-4xl">{stage.title}</h3>
-            <p className="mt-2 max-w-lg text-sm text-slate-300 sm:text-base">{stage.body}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            <h3 className="mt-0.5 text-xl font-black uppercase italic sm:mt-1 sm:text-4xl">{stage.title}</h3>
+            <p className="mt-1 max-w-lg text-xs leading-snug text-slate-300 sm:mt-2 sm:text-base">{stage.body}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-5">
               <button type="button" onClick={playing ? stopPlayback : playDelivery}
                 className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-xs font-black uppercase text-white hover:bg-orange-600">
                 {playing ? <Pause size={16} /> : <Play size={16} />}
-                {playing ? "Pause" : storyProgress >= 0.99 ? "Play Again" : "Play Demo"}
+                {reduced ? "Skip Animation" : playing ? "Pause" : storyProgress >= 0.99 ? "Play Again" : "Play Demo"}
               </button>
               <button type="button" onClick={() => { stopPlayback(); seekStory(0); }}
                 className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white hover:bg-white/20">
@@ -450,18 +451,18 @@ export default function Hero3DPreview() {
               </button>
               <span className="ml-auto text-xs font-bold tabular-nums text-slate-300">{Math.round(storyProgress * 100)}%</span>
             </div>
-            <label htmlFor="delivery-scrubber" className="mt-3 block text-xs font-bold text-slate-300">Scrub the delivery timeline</label>
+            <label htmlFor="delivery-scrubber" className="mt-2 block text-[11px] font-bold text-slate-300 sm:mt-3 sm:text-xs">Scrub the delivery timeline</label>
             <input
               id="delivery-scrubber" type="range" min={0} max={100} step={1}
               value={Math.round(storyProgress * 100)}
               onChange={(event) => { stopPlayback(); seekStory(Number(event.target.value) / 100); }}
-              className="mt-2 w-full cursor-pointer accent-orange-500"
+              className="mt-1.5 w-full cursor-pointer accent-orange-500 sm:mt-2"
             />
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            <div className="mt-1.5 grid grid-cols-5 gap-1 sm:mt-2 sm:gap-2">
               {steps.map((item, index) => (
                 <button key={item.eyebrow} type="button" aria-pressed={stageIndex === index}
                   onClick={() => { stopPlayback(); seekStory([.09, .29, .56, .83, .97][index], "smooth"); }}
-                  className={"rounded-lg border px-1.5 py-2 text-[10px] font-black uppercase tracking-wide sm:text-xs " +
+                  className={"rounded-lg border px-1 py-1.5 text-[9px] font-black uppercase tracking-wide sm:px-1.5 sm:py-2 sm:text-xs " +
                     (stageIndex === index ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10")}>
                   <span className="hidden sm:inline">{item.eyebrow.replace(" / ", " · ")}</span><span className="sm:hidden">{item.short}</span>
                 </button>
@@ -473,11 +474,11 @@ export default function Hero3DPreview() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(storyProgress * 100)}
-              className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/20"
+              className="mt-5 hidden h-1.5 w-full overflow-hidden rounded-full bg-white/20 sm:block"
             >
               <div className="h-full rounded-full bg-orange-400" style={{ width: (storyProgress * 100) + "%" }} />
             </div>
-            <div className="mt-3 flex justify-between text-[9px] font-black uppercase tracking-wide text-slate-300 sm:text-[10px]">
+            <div className="mt-3 hidden justify-between text-[9px] font-black uppercase tracking-wide text-slate-300 sm:flex sm:text-[10px]">
               <span>Driveway</span><span>Drop-off</span><span>Loading</span><span>Pickup</span><span>All clear</span>
             </div>
           </div>
