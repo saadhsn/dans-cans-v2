@@ -23,16 +23,15 @@ const eased = (value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function ResidentialDelivery({ progress, accent, service }: DeliverySequenceProps) {
+function ResidentialDelivery({ progress, accent, service, reducedMotion }: DeliverySequenceProps) {
   const truck = useRef<THREE.Group>(null);
   const dumpster = useRef<THREE.Group>(null);
   const binContents = useRef<THREE.Group>(null);
-  const truckWheels = useRef<THREE.Group>(null);
 
   useFrame((_, dt) => {
-    if (!truck.current || !dumpster.current || !binContents.current || !truckWheels.current) return;
+    if (!truck.current || !dumpster.current || !binContents.current) return;
 
-    const p = clamp01(progress);
+    const p = reducedMotion ? 1 : clamp01(progress);
     const arrive = eased(p / .18);
     const unload = eased((p - .18) / .22);
     const exit = eased((p - .40) / .085);
@@ -76,7 +75,6 @@ function ResidentialDelivery({ progress, accent, service }: DeliverySequenceProp
     dumpster.current.position.x = THREE.MathUtils.damp(dumpster.current.position.x, binX, k, dt);
     dumpster.current.position.y = THREE.MathUtils.damp(dumpster.current.position.y, binY, k, dt);
     dumpster.current.rotation.z = THREE.MathUtils.damp(dumpster.current.rotation.z, tilt, k, dt);
-    truckWheels.current.rotation.y = 0; // truck retains a stable forward orientation while maneuvering
 
     // Keep all contents parented inside the container during pickup and departure.
     binContents.current.visible = p >= .425;
@@ -86,21 +84,21 @@ function ResidentialDelivery({ progress, accent, service }: DeliverySequenceProp
     <>
       <DrivewayEnvironment />
       <group ref={truck} position={[-9.2, 0, 0]}>
-        <group ref={truckWheels}>
+        <group>
           <TruckBody tilt={Math.max(
-            Math.sin(eased((progress - .18) / .22) * Math.PI) * .75,
-            Math.sin(eased((progress - .825) / .105) * Math.PI) * .75,
+            Math.sin(eased(((reducedMotion ? 1 : progress) - .18) / .22) * Math.PI) * .75,
+            Math.sin(eased(((reducedMotion ? 1 : progress) - .825) / .105) * Math.PI) * .75,
           )} />
         </group>
       </group>
       <group ref={dumpster} position={[-10.12, 1.16, 0]}>
         <RollOffDumpster accent={accent} />
         <group ref={binContents}>
-          <DumpsterContents progress={progress} />
+          <DumpsterContents progress={reducedMotion ? 1 : progress} />
         </group>
       </group>
-      <LoadingPerson progress={progress} index={0} crew={service === "junk"} />
-      <LoadingPerson progress={progress} index={1} crew={service === "junk"} />
+      <LoadingPerson progress={reducedMotion ? 1 : progress} index={0} crew={service === "junk"} />
+      <LoadingPerson progress={reducedMotion ? 1 : progress} index={1} crew={service === "junk"} />
     </>
   );
 }
