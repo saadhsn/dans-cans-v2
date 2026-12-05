@@ -53,6 +53,7 @@ const steps = [
 
 export default function Hero3DPreview() {
   const [palette, setPalette] = useState<ThemeKey>("dusk");
+  const [heroBackground, setHeroBackground] = useState<"svg" | "photo">("svg");
   const [zip, setZip] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [turn, setTurn] = useState(-0.38);
@@ -190,10 +191,11 @@ export default function Hero3DPreview() {
         style={{
           backgroundColor: theme.background,
           backgroundImage: [
-            "linear-gradient(90deg, rgba(5, 12, 22, .92) 0%, rgba(5, 12, 22, .76) 38%, rgba(5, 12, 22, .12) 78%, rgba(5, 12, 22, .26) 100%)",
-            "linear-gradient(180deg, rgba(5, 12, 22, .20), rgba(5, 12, 22, .08) 50%, rgba(5, 12, 22, .63))",
-            "radial-gradient(ellipse 55% 55% at 83% 44%, " + theme.shine + "20, transparent 75%)",
-            "url('/3d-hero-cinematic.webp')",
+            heroBackground === "photo"
+              ? "linear-gradient(90deg, rgba(5, 12, 22, .89) 0%, rgba(5, 12, 22, .70) 38%, rgba(5, 12, 22, .08) 80%, rgba(5, 12, 22, .24) 100%)"
+              : "linear-gradient(90deg, " + theme.background + "f5 0%, " + theme.background + "de 35%, " + theme.background + "77 76%, " + theme.background + "95 100%)",
+            "radial-gradient(ellipse 55% 55% at 83% 44%, " + theme.shine + (heroBackground === "photo" ? "10" : "51") + ", transparent 75%)",
+            heroBackground === "photo" ? "url('/3d-hero-cinematic.webp')" : "url('/3d-cinematic-backdrop.svg')",
             "url('/3d-cinematic-backdrop.svg')",
           ].join(", "),
           backgroundSize: "cover",
@@ -213,6 +215,22 @@ export default function Hero3DPreview() {
             <Link href="/" className="text-xs text-slate-300 underline underline-offset-4 hover:text-white">
               Back to regular homepage
             </Link>
+            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/65 p-1 shadow-lg backdrop-blur-sm" aria-label="Hero background preview">
+              <button
+                type="button"
+                onClick={() => setHeroBackground("svg")}
+                aria-pressed={heroBackground === "svg"}
+                className={"rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-colors " +
+                  (heroBackground === "svg" ? "bg-orange-500 text-white" : "text-slate-200 hover:bg-white/10")}
+              >Dark SVG</button>
+              <button
+                type="button"
+                onClick={() => setHeroBackground("photo")}
+                aria-pressed={heroBackground === "photo"}
+                className={"rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition-colors " +
+                  (heroBackground === "photo" ? "bg-orange-500 text-white" : "text-slate-200 hover:bg-white/10")}
+              >Cinematic Photo</button>
+            </div>
           </div>
 
           <div className="grid items-center gap-x-8 gap-y-2 lg:grid-cols-[0.95fr_1.05fr] lg:grid-rows-[auto_1fr]">
