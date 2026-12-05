@@ -190,8 +190,10 @@ export default function Hero3DPreview() {
         style={{
           backgroundColor: theme.background,
           backgroundImage: [
-            "linear-gradient(90deg, " + theme.background + "f5 0%, " + theme.background + "de 35%, " + theme.background + "77 76%, " + theme.background + "95 100%)",
-            "radial-gradient(ellipse 65% 70% at 75% 38%, " + theme.shine + "51, transparent 73%)",
+            "linear-gradient(90deg, rgba(5, 12, 22, .92) 0%, rgba(5, 12, 22, .76) 38%, rgba(5, 12, 22, .12) 78%, rgba(5, 12, 22, .26) 100%)",
+            "linear-gradient(180deg, rgba(5, 12, 22, .20), rgba(5, 12, 22, .08) 50%, rgba(5, 12, 22, .63))",
+            "radial-gradient(ellipse 55% 55% at 83% 44%, " + theme.shine + "20, transparent 75%)",
+            "url('/3d-hero-cinematic.webp')",
             "url('/3d-cinematic-backdrop.svg')",
           ].join(", "),
           backgroundSize: "cover",
