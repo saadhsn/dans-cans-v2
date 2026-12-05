@@ -3,36 +3,46 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { TruckBody } from "./TruckModel";
 
 export type DumpsterSceneProps = {
   rotation: number;
   reducedMotion: boolean;
   accent: string;
   active: boolean;
+  mode: "truck" | "inspect";
 };
 
 export function RollOffDumpster({ accent }: { accent: string }) {
   const branding = useMemo(() => {
+    // Large, high-contrast signage; intentionally mounted OUTSIDE the steel ribs.
     const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 320;
+    canvas.width = 1600;
+    canvas.height = 500;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(7,12,20,0.74)";
-      ctx.fillRect(0, 25, 1024, 264);
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
+      const gradient = ctx.createLinearGradient(0, 0, 1600, 500);
+      gradient.addColorStop(0, "#07111f");
+      gradient.addColorStop(1, "#172b3e");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 1600, 500);
+      ctx.strokeStyle = "#ff872f";
+      ctx.lineWidth = 22;
+      ctx.strokeRect(13, 13, 1574, 474);
       ctx.textBaseline = "middle";
-      ctx.font = "900 139px Arial, sans-serif";
-      ctx.fillText("DAN'S CANS", 512, 129);
-      ctx.fillStyle = "#ffca8a";
-      ctx.font = "800 39px Arial, sans-serif";
-      ctx.fillText("DUMPSTER RENTAL  •  CONNECTICUT", 512, 235);
+      ctx.textAlign = "center";
+      ctx.font = "900 246px Arial, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("DANS", 495, 221);
+      ctx.fillStyle = "#ff822b";
+      ctx.fillText("CANS", 1120, 221);
+      ctx.fillStyle = "#f7e8d4";
+      ctx.font = "800 73px Arial, sans-serif";
+      ctx.fillText("DUMPSTER RENTAL", 800, 397);
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
+    texture.anisotropy = 8;
     return texture;
   }, []);
 
@@ -120,39 +130,79 @@ export function RollOffDumpster({ accent }: { accent: string }) {
           </mesh>
         </group>
       )))}
-      {/* Reflective strips and a subtle silhouette break up the orange paint. */}
-      {[-0.975, 0.975].map((z) => (
-        <group key={"reflective-" + z}>
-          <mesh position={[0, -0.35, z]}>
-            <boxGeometry args={[2.94, 0.05, 0.015]} />
-            <meshStandardMaterial color="#ffd996" metalness={0.2} roughness={0.33} emissive="#b55b11" emissiveIntensity={0.18} />
+      {/* Outer side billboard is raised in front of ribs for legible branding. */}
+      {[-1, 1].map((side) => (
+        <group key={"brand-" + side} position={[0, 0.14, side * 1.105]} rotation={[0, side < 0 ? Math.PI : 0, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[3.42, 0.99, 0.06]} />
+            <meshStandardMaterial color="#111f2c" metalness={0.4} roughness={0.42} />
           </mesh>
-          <mesh position={[0, 0.15, z + Math.sign(z) * 0.004]} rotation={[0, z < 0 ? Math.PI : 0, 0]}>
-            <planeGeometry args={[2.67, 0.82]} />
-            <meshBasicMaterial map={branding} transparent depthWrite={false} toneMapped={false} />
+          <mesh position={[0, 0, 0.037]}>
+            <planeGeometry args={[3.36, 0.93]} />
+            <meshBasicMaterial map={branding} toneMapped={false} />
           </mesh>
+          {[-1.57, 1.57].flatMap((x) => [-0.39, 0.39].map((y) => (
+            <mesh key={x + ":" + y} position={[x, y, 0.046]}>
+              <circleGeometry args={[0.026, 12]} />
+              <meshStandardMaterial color="#d8e1e8" metalness={0.88} roughness={0.3} />
+            </mesh>
+          )))}
         </group>
+      ))}
+      {/* Reflective lower rails and small painted safety markers. */}
+      {[-0.985, 0.985].map((z) => (
+        <mesh key={"reflective-" + z} position={[0, -0.43, z]}>
+          <boxGeometry args={[3.2, 0.065, 0.019]} />
+          <meshStandardMaterial color="#ffd996" metalness={0.15} roughness={0.33} emissive="#b55b11" emissiveIntensity={0.12} />
+        </mesh>
       ))}
     </group>
   );
 }
 
-function HeroModel(props: DumpsterSceneProps) {
-  const pivot = useRef<THREE.Group>(null);
-  useFrame(({ clock }, delta) => {
-    if (!pivot.current) return;
-    const time = clock.getElapsedTime();
-    pivot.current.rotation.y = THREE.MathUtils.damp(
-      pivot.current.rotation.y,
-      props.rotation + (props.reducedMotion ? 0 : Math.sin(time * 0.4) * 0.14),
-      3, delta
+function HeroModel({ rotation, reducedMotion, accent, mode }: DumpsterSceneProps) {
+  const truck = useRef<THREE.Group>(null);
+  const container = useRef<THREE.Group>(null);
+  const truckPivot = useRef<THREE.Group>(null);
+
+  useFrame(({ clock, camera }, delta) => {
+    if (!truck.current || !container.current || !truckPivot.current) return;
+    const inspect = mode === "inspect";
+    const t = clock.getElapsedTime();
+    const arrival = Math.min(1, t / 2.1);
+    const eased = 1 - Math.pow(1 - arrival, 3);
+    const truckX = inspect ? 8.4 : (reducedMotion ? 0 : -7.4 * (1 - eased));
+    const x = inspect ? 0 : truckX - 0.85;
+    const y = inspect ? 0 : 1.19;
+    const turn = inspect ? rotation : -0.16;
+    truck.current.position.x = THREE.MathUtils.damp(truck.current.position.x, truckX, 3.2, delta);
+    container.current.position.x = THREE.MathUtils.damp(container.current.position.x, x, 3.2, delta);
+    container.current.position.y = THREE.MathUtils.damp(container.current.position.y, y, 3.2, delta);
+    container.current.rotation.y = THREE.MathUtils.damp(container.current.rotation.y, turn, 3, delta);
+    const scale = inspect ? 1.08 : 0.92;
+    container.current.scale.setScalar(THREE.MathUtils.damp(container.current.scale.x, scale, 3, delta));
+    if (inspect && !reducedMotion) {
+      container.current.position.y += Math.sin(t * 1.7) * 0.013;
+    }
+    // Keep the 3D container's label facing the viewer during the inspection.
+    truckPivot.current.rotation.y = THREE.MathUtils.damp(
+      truckPivot.current.rotation.y, inspect ? 0 : -0.1, 2.7, delta
     );
-    pivot.current.position.y = props.reducedMotion ? 0 : Math.sin(time * 1.25) * 0.035;
+    const target = inspect
+      ? new THREE.Vector3(5.8, 2.9, 6.9)
+      : new THREE.Vector3(8.7, 3.8, 11.7);
+    camera.position.lerp(target, 1 - Math.exp(-2.6 * delta));
+    camera.lookAt(0, 0.12, 0);
   });
 
   return (
-    <group ref={pivot} rotation={[0, -0.4, 0]} scale={0.99}>
-      <RollOffDumpster accent={props.accent} />
+    <group ref={truckPivot}>
+      <group ref={truck} position={[-7.4, 0, 0]}>
+        <TruckBody tilt={0} />
+      </group>
+      <group ref={container} position={[-8.25, 1.19, 0]} scale={0.92}>
+        <RollOffDumpster accent={accent} />
+      </group>
     </group>
   );
 }
@@ -162,7 +212,7 @@ export default function DumpsterScene(props: DumpsterSceneProps) {
     <Canvas
       frameloop={props.active ? "always" : "demand"}
       dpr={[1, 1.5]}
-      camera={{ position: [5.4, 2.75, 6.8], fov: 35, near: 0.1, far: 65 }}
+      camera={{ position: [8.7, 3.8, 11.7], fov: 36, near: 0.1, far: 65 }}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       shadows
       style={{ width: "100%", height: "100%" }}
