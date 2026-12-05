@@ -4,29 +4,30 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-type DumpsterSceneProps = {
+export type DumpsterSceneProps = {
   rotation: number;
   reducedMotion: boolean;
   accent: string;
 };
 
-function Dumpster({ rotation, reducedMotion, accent }: DumpsterSceneProps) {
-  const group = useRef<THREE.Group>(null);
-  const decal = useMemo(() => {
+export function RollOffDumpster({ accent }: { accent: string }) {
+  const branding = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
-    canvas.height = 256;
+    canvas.height = 320;
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "rgba(7,12,20,0.74)";
+      ctx.fillRect(0, 25, 1024, 264);
+      ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "900 146px Arial, sans-serif";
-      ctx.fillText("DANS CANS", 512, 130);
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 28px Arial, sans-serif";
-      ctx.fillText("LOCAL  •  RELIABLE  •  DRIVEWAY SAFE", 512, 222);
+      ctx.font = "900 139px Arial, sans-serif";
+      ctx.fillText("DAN'S CANS", 512, 129);
+      ctx.fillStyle = "#ffca8a";
+      ctx.font = "800 39px Arial, sans-serif";
+      ctx.fillText("DUMPSTER RENTAL  •  CONNECTICUT", 512, 235);
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -34,93 +35,123 @@ function Dumpster({ rotation, reducedMotion, accent }: DumpsterSceneProps) {
     return texture;
   }, []);
 
-  useEffect(() => () => decal.dispose(), [decal]);
+  useEffect(() => () => branding.dispose(), [branding]);
 
-  useFrame(({ clock }, delta) => {
-    if (!group.current) return;
-    const time = clock.getElapsedTime();
-    const target = rotation + (reducedMotion ? 0 : time * 0.07);
-    group.current.rotation.y = THREE.MathUtils.damp(
-      group.current.rotation.y, target, 2.7, delta
-    );
-    group.current.position.y = reducedMotion ? 0 : Math.sin(time * 1.35) * 0.035;
-  });
-
-  const beam = "#b9470d";
-  const body = accent;
-  const steel = "#26313b";
-  const ribs = [-1.56, -1.12, -0.68, -0.24, 0.2, 0.64, 1.08, 1.52];
+  const posts = [-1.72, -1.24, -0.76, -0.28, 0.2, 0.68, 1.16, 1.64];
+  const steel = "#263441";
+  const rim = "#b6430d";
 
   return (
-    <group ref={group} rotation={[0.05, -0.2, -0.025]} scale={0.91}>
-      {/* The bin is deliberately open: visible floor and internal walls. */}
+    <group>
+      {/* This is deliberately hollow, with an interior, instead of a solid box. */}
       <mesh position={[0, -0.56, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3.88, 0.16, 1.94]} />
-        <meshStandardMaterial color={steel} metalness={0.45} roughness={0.55} />
+        <boxGeometry args={[4, 0.13, 1.92]} />
+        <meshStandardMaterial color={steel} metalness={0.61} roughness={0.47} />
       </mesh>
-      <mesh position={[0, 0.06, 0.9]} castShadow receiveShadow>
-        <boxGeometry args={[3.9, 1.27, 0.095]} />
-        <meshStandardMaterial color={body} metalness={0.44} roughness={0.39} />
-      </mesh>
-      <mesh position={[0, 0.06, -0.9]} castShadow receiveShadow>
-        <boxGeometry args={[3.9, 1.27, 0.095]} />
-        <meshStandardMaterial color={body} metalness={0.44} roughness={0.39} />
-      </mesh>
-      {[-1.91, 1.91].map((x) => (
-        <mesh key={"end"+x} position={[x, 0.07, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.12, 1.28, 1.81]} />
-          <meshStandardMaterial color={body} metalness={0.44} roughness={0.38} />
-        </mesh>
-      ))}
-      {/* Rolled steel upper rim and reinforcing posts. */}
       {[-0.91, 0.91].map((z) => (
-        <group key={"long"+z}>
-          <mesh position={[0, 0.74, z]} castShadow>
-            <boxGeometry args={[4.09, 0.16, 0.2]} />
-            <meshStandardMaterial color={beam} metalness={0.5} roughness={0.38} />
+        <group key={z}>
+          <mesh position={[0, 0.06, z]} castShadow receiveShadow>
+            <boxGeometry args={[4.05, 1.28, 0.09]} />
+            <meshStandardMaterial color={accent} metalness={0.48} roughness={0.39} />
           </mesh>
-          {ribs.map((x) => (
-            <mesh key={x} position={[x, 0.08, z + Math.sign(z) * 0.063]} castShadow>
-              <boxGeometry args={[0.105, 1.24, 0.11]} />
-              <meshStandardMaterial color={beam} metalness={0.45} roughness={0.44} />
+          <mesh position={[0, 0.72, z]} castShadow>
+            <boxGeometry args={[4.2, 0.17, 0.19]} />
+            <meshStandardMaterial color={rim} metalness={0.58} roughness={0.36} />
+          </mesh>
+          <mesh position={[0, -0.54, z + Math.sign(z) * 0.06]} castShadow>
+            <boxGeometry args={[4.12, 0.14, 0.12]} />
+            <meshStandardMaterial color={rim} metalness={0.55} roughness={0.43} />
+          </mesh>
+          {posts.map((x) => (
+            <group key={x}>
+              <mesh position={[x, 0.06, z + Math.sign(z) * 0.068]} castShadow>
+                <boxGeometry args={[0.105, 1.23, 0.11]} />
+                <meshStandardMaterial color={rim} metalness={0.6} roughness={0.39} />
+              </mesh>
+              {[0.56, -0.47].map((y) => (
+                <mesh
+                  key={y}
+                  position={[x, y, z + Math.sign(z) * 0.125]}
+                  rotation={[Math.PI / 2, 0, 0]}
+                >
+                  <cylinderGeometry args={[0.032, 0.032, 0.02, 8]} />
+                  <meshStandardMaterial color="#d6a36b" metalness={0.9} roughness={0.23} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      ))}
+      {[-1.98, 1.98].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 0.06, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.12, 1.28, 1.85]} />
+            <meshStandardMaterial color={accent} metalness={0.47} roughness={0.42} />
+          </mesh>
+          <mesh position={[x, 0.72, 0]} castShadow>
+            <boxGeometry args={[0.2, 0.16, 2.08]} />
+            <meshStandardMaterial color={rim} metalness={0.55} roughness={0.39} />
+          </mesh>
+          {[-0.67, 0.67].map((z) => (
+            <mesh key={z} position={[x + Math.sign(x) * 0.075, -0.01, z]} castShadow>
+              <boxGeometry args={[0.09, 1.07, 0.1]} />
+              <meshStandardMaterial color={rim} metalness={0.6} roughness={0.4} />
             </mesh>
           ))}
         </group>
       ))}
-      {[-1.93, 1.93].map((x) => (
-        <mesh key={"short"+x} position={[x, 0.74, 0]} castShadow>
-          <boxGeometry args={[0.18, 0.16, 2.06]} />
-          <meshStandardMaterial color={beam} metalness={0.5} roughness={0.4} />
+      {/* Underbody rails, reinforced corners, and industrial loading rollers. */}
+      {[-0.68, 0.68].map((z) => (
+        <mesh key={z} position={[0, -0.79, z]} castShadow>
+          <boxGeometry args={[4.28, 0.17, 0.18]} />
+          <meshStandardMaterial color="#1b2632" metalness={0.75} roughness={0.32} />
         </mesh>
       ))}
-      {/* Twin loading rails / rollers under the dumpster. */}
-      {[-0.67, 0.67].map((z) => (
-        <mesh key={"rail"+z} position={[0, -0.78, z]} castShadow>
-          <boxGeometry args={[4.15, 0.13, 0.18]} />
-          <meshStandardMaterial color="#17212b" metalness={0.75} roughness={0.32} />
-        </mesh>
-      ))}
-      {[-1.5, 1.5].flatMap((x) => [-0.68, 0.68].map((z) => (
-        <group key={x+"-"+z} position={[x, -0.91, z]}>
+      {[-1.56, 1.56].flatMap((x) => [-0.69, 0.69].map((z) => (
+        <group key={x + ":" + z} position={[x, -0.9, z]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.23, 0.23, 0.18, 20]} />
-            <meshStandardMaterial color="#111820" metalness={0.35} roughness={0.7} />
+            <cylinderGeometry args={[0.21, 0.21, 0.17, 20]} />
+            <meshStandardMaterial color="#101923" metalness={0.28} roughness={0.72} />
           </mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.09, 0.09, 0.185, 16]} />
-            <meshStandardMaterial color="#9babb9" metalness={0.85} roughness={0.25} />
+            <cylinderGeometry args={[0.07, 0.07, 0.19, 16]} />
+            <meshStandardMaterial color="#c8d3db" metalness={0.87} roughness={0.25} />
           </mesh>
         </group>
       )))}
-      {/* Brand paint is generated locally, so no external model or texture is required. */}
-      <mesh position={[0, 0.13, 0.953]}>
-        <planeGeometry args={[2.5, 0.65]} />
-        <meshBasicMaterial map={decal} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.13, -0.953]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[2.5, 0.65]} />
-        <meshBasicMaterial map={decal} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
+      {/* Reflective strips and a subtle silhouette break up the orange paint. */}
+      {[-0.975, 0.975].map((z) => (
+        <group key={"reflective-" + z}>
+          <mesh position={[0, -0.35, z]}>
+            <boxGeometry args={[2.94, 0.05, 0.015]} />
+            <meshStandardMaterial color="#ffd996" metalness={0.2} roughness={0.33} emissive="#b55b11" emissiveIntensity={0.18} />
+          </mesh>
+          <mesh position={[0, 0.15, z + Math.sign(z) * 0.004]} rotation={[0, z < 0 ? Math.PI : 0, 0]}>
+            <planeGeometry args={[2.67, 0.82]} />
+            <meshBasicMaterial map={branding} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function HeroModel(props: DumpsterSceneProps) {
+  const pivot = useRef<THREE.Group>(null);
+  useFrame(({ clock }, delta) => {
+    if (!pivot.current) return;
+    const time = clock.getElapsedTime();
+    pivot.current.rotation.y = THREE.MathUtils.damp(
+      pivot.current.rotation.y,
+      props.rotation + (props.reducedMotion ? 0 : Math.sin(time * 0.4) * 0.14),
+      3, delta
+    );
+    pivot.current.position.y = props.reducedMotion ? 0 : Math.sin(time * 1.25) * 0.035;
+  });
+
+  return (
+    <group ref={pivot} rotation={[0, -0.4, 0]} scale={0.99}>
+      <RollOffDumpster accent={props.accent} />
     </group>
   );
 }
@@ -129,26 +160,20 @@ export default function DumpsterScene(props: DumpsterSceneProps) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [5.4, 2.9, 6.1], fov: 36, near: 0.1, far: 70 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      camera={{ position: [5.4, 2.75, 6.8], fov: 35, near: 0.1, far: 65 }}
+      gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       shadows
       style={{ width: "100%", height: "100%" }}
     >
-      <ambientLight intensity={1.6} />
-      <hemisphereLight args={["#e3edff", "#1a1a20", 2.1]} />
-      <directionalLight
-        position={[4, 8, 5]}
-        intensity={4.2}
-        color="#ffd5aa"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-      />
-      <pointLight position={[-4, 2, 1]} intensity={18} color="#67b8ff" distance={9} />
-      <pointLight position={[1, 2, -3]} intensity={14} color="#ff923f" distance={7} />
-      <Dumpster {...props} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.08, 0]} receiveShadow>
-        <circleGeometry args={[4.9, 50]} />
-        <meshStandardMaterial color="#101a27" transparent opacity={0.2} roughness={1} />
+      <ambientLight intensity={1.0} />
+      <hemisphereLight args={["#cfe2ff", "#172433", 1.7]} />
+      <directionalLight position={[5, 8, 4]} intensity={3.7} color="#ffd3a0" castShadow shadow-mapSize={[1024, 1024]} />
+      <pointLight position={[-4, 2, -2]} intensity={15} color="#4e93dc" distance={11} />
+      <pointLight position={[2, 2, -4]} intensity={13} color="#f49043" distance={9} />
+      <HeroModel {...props} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.11, 0]} receiveShadow>
+        <circleGeometry args={[4.5, 48]} />
+        <meshStandardMaterial color="#16212d" transparent opacity={0.2} roughness={1} />
       </mesh>
     </Canvas>
   );

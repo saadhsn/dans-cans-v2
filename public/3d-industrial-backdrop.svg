@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" fill="none">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.94" y2="1">
+    <stop offset="0" stop-color="#060e1a"/><stop offset=".46" stop-color="#101e32"/><stop offset=".78" stop-color="#243043"/><stop offset="1" stop-color="#07111c"/>
+  </linearGradient>
+  <radialGradient id="sunset" cx="0" cy="0" r="1" gradientTransform="translate(1190 386) rotate(125) scale(665 600)">
+    <stop stop-color="#ff8b41" stop-opacity=".42"/><stop offset=".4" stop-color="#a45343" stop-opacity=".20"/>
+    <stop offset="1" stop-color="#ff8b41" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#14222b"/><stop offset="1" stop-color="#07111d"/>
+  </linearGradient>
+  <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#0e1a27" stop-opacity="0"/><stop offset=".68" stop-color="#ee8542" stop-opacity=".34"/>
+    <stop offset="1" stop-color="#0e1a27" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<path fill="url(#sunset)" d="M0 0h1600v900H0z"/>
+<path opacity=".22" d="M0 525h1600v125H0z" fill="url(#horizon)"/>
+<!-- Distant silhouettes; no text or baked-in UI. -->
+<g fill="#0b1722" opacity=".66">
+ <path d="M0 540h120v-42h190v62h120v-27h175v32h160V482h90v50h138v33h160v-46h130v46h140V513h200v57h97v55H0z"/>
+ <path d="M915 483h12V370h7v113h9v72h-28zM1280 520h10V323h7v197h11v55h-28z"/>
+ <path d="M963 526V382l90-48 14 7-93 50v135zM1317 525V349l110-63 10 10-111 62v167z"/>
+</g>
+<path d="M0 589h1600v311H0z" fill="url(#ground)"/>
+<g opacity=".28" stroke="#7da0b3" stroke-width="2">
+ <path d="m740 587-580 313M1030 587l480 313M900 588l-70 312M952 588l180 312"/>
+ <path d="M0 664h1600M0 756h1600M0 865h1600"/>
+</g>
+<g opacity=".25" stroke="#ffad62" stroke-width="2">
+ <path d="M1100 570h390M880 578h190M1165 628h210"/>
+</g>
+<g opacity=".14" stroke="#e6f0fc" stroke-width="1">
+ <path d="M0 0h1600M0 225h1600M0 450h1600"/>
+</g>
+</svg>
