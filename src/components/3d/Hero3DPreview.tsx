@@ -5,22 +5,33 @@ import type { FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, HandHelping, RotateCw, ShieldCheck, Truck, Zap } from "lucide-react";
+import {
+  ArrowDown, ArrowRight, ChevronLeft, ChevronRight,
+  HandHelping, RotateCw, ShieldCheck, Truck, Zap,
+} from "lucide-react";
 import { SERVICEABLE_ZIP_TOWNS } from "@/data/serviceArea";
 
 const DumpsterScene = dynamic(() => import("./DumpsterScene"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center">
-      <Image src="/hero-can.png" alt="Dan's Cans dumpster preview" width={470} height={400} className="max-h-72 w-auto object-contain" />
+      <Image
+        src="/hero-can.png"
+        alt="Dan's Cans dumpster visual"
+        width={500}
+        height={400}
+        className="max-h-full w-auto object-contain"
+      />
     </div>
   ),
 });
 
+const DeliverySequence = dynamic(() => import("./DeliverySequence"), { ssr: false });
+
 const themes = {
-  dusk: { label: "Sunset", background: "#091321", shine: "#e86726", model: "#e86418" },
-  aqua: { label: "Electric", background: "#091a24", shine: "#31b5d0", model: "#e86418" },
-  steel: { label: "Steel", background: "#151c25", shine: "#e4a765", model: "#e86418" },
+  dusk: { label: "Sunset", background: "#091321", shine: "#e86726", model: "#ec681d" },
+  aqua: { label: "Electric", background: "#091a24", shine: "#31b5d0", model: "#e96a20" },
+  steel: { label: "Steel", background: "#151c25", shine: "#d49c63", model: "#d85c21" },
 } as const;
 
 type ThemeKey = keyof typeof themes;
@@ -33,6 +44,12 @@ const subscribeMotion = (onChange: () => void) => {
 };
 const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const steps = [
+  { title: "WE ROLL IN.", eyebrow: "01 / ARRIVAL", body: "A dedicated roll-off truck arrives with your container." },
+  { title: "WE DROP IT OFF.", eyebrow: "02 / DELIVERY", body: "Watch the dumpster lower from the truck onto the driveway." },
+  { title: "YOU GET TO WORK.", eyebrow: "03 / READY", body: "The truck pulls away. Your dumpster is ready to fill." },
+] as const;
+
 export default function Hero3DPreview() {
   const [palette, setPalette] = useState<ThemeKey>("dusk");
   const [zip, setZip] = useState("");
@@ -40,16 +57,17 @@ export default function Hero3DPreview() {
   const [turn, setTurn] = useState(-0.38);
   const dragX = useRef<number | null>(null);
   const [available, setAvailable] = useState(false);
+  const [storyReady, setStoryReady] = useState(false);
+  const [storyProgress, setStoryProgress] = useState(0);
+  const storyRef = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(subscribeMotion, getMotionPreference, () => false);
   const theme = themes[palette];
 
   useEffect(() => {
-    // Delay capability detection until after mount to avoid SSR/hydration mismatches.
     const frame = window.requestAnimationFrame(() => {
       try {
         const tester = document.createElement("canvas");
-        const supported = Boolean(tester.getContext("webgl2") || tester.getContext("webgl"));
-        setAvailable(supported);
+        setAvailable(Boolean(tester.getContext("webgl2") || tester.getContext("webgl")));
       } catch {
         setAvailable(false);
       }
@@ -57,66 +75,96 @@ export default function Hero3DPreview() {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
+  useEffect(() => {
+    const section = storyRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) setStoryReady(true);
+    }, { rootMargin: "350px 0px" });
+    observer.observe(section);
+
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const rect = section.getBoundingClientRect();
+        const scrollable = Math.max(1, rect.height - window.innerHeight);
+        const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+        setStoryProgress((old) => Math.abs(old - progress) < 0.002 ? old : progress);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const checkZip = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (zip.length !== 5) { setStatus("short"); return; }
     setStatus(Object.hasOwn(SERVICEABLE_ZIP_TOWNS, zip) ? "valid" : "invalid");
-    // No Ads conversion is fired in this experimental preview.
+    // Lab only: no Google Ads conversion is fired from this ZIP checker.
   };
+
+  const stageIndex = storyProgress < 0.29 ? 0 : storyProgress < 0.67 ? 1 : 2;
+  const stage = steps[stageIndex];
 
   return (
     <main className="min-h-screen bg-[#080f1c]">
       <section
-        className="relative isolate min-h-svh overflow-hidden text-white"
+        className="relative isolate overflow-hidden text-white lg:min-h-svh"
         style={{
           backgroundColor: theme.background,
           backgroundImage: [
-            "radial-gradient(ellipse 65% 70% at 80% 32%, " + theme.shine + "5c, transparent 66%)",
-            "radial-gradient(ellipse 60% 55% at 93% 93%, #2440639c, transparent 65%)",
-            "linear-gradient(120deg, #07111f 0%, " + theme.background + " 58%, #111a2c 100%)",
+            "linear-gradient(90deg, " + theme.background + "f5 0%, " + theme.background + "de 35%, " + theme.background + "77 76%, " + theme.background + "95 100%)",
+            "radial-gradient(ellipse 65% 70% at 75% 38%, " + theme.shine + "51, transparent 73%)",
+            "url('/3d-industrial-backdrop.svg')",
           ].join(", "),
+          backgroundSize: "cover",
+          backgroundPosition: "center",
         }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "linear-gradient(90deg, transparent 95%, #9eafbb1a 95%),linear-gradient(0deg,transparent 95%, #9eafbb1a 95%)", backgroundSize: "88px 88px", maskImage: "linear-gradient(to bottom,transparent,black 65%, transparent)" }} />
-        <div aria-hidden className="pointer-events-none absolute -bottom-48 left-1/2 h-72 w-[120%] -translate-x-1/2 rotate-[-8deg] rounded-[50%] bg-[#f2632b]/10 blur-[90px]" />
-        <div className="relative z-10 mx-auto max-w-7xl px-5 pb-14 pt-32 sm:px-8 lg:pb-20 lg:pt-40">
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25" style={{
+          backgroundImage: "linear-gradient(90deg, transparent 96%, #9eafbb18 96%)",
+          backgroundSize: "104px 104px",
+          maskImage: "linear-gradient(to bottom,transparent,black 68%, transparent)",
+        }} />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pb-12 pt-28 sm:px-8 lg:pb-20 lg:pt-36">
           <div className="mb-5 flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-orange-200">3D CONCEPT · NOT LIVE</span>
-            <Link href="/" className="text-xs text-slate-300 underline underline-offset-4 hover:text-white">Back to existing homepage</Link>
+            <span className="rounded-full border border-orange-300/40 bg-orange-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-200">
+              3D CONCEPT · EXPERIMENTAL ONLY
+            </span>
+            <Link href="/" className="text-xs text-slate-300 underline underline-offset-4 hover:text-white">
+              Back to regular homepage
+            </Link>
           </div>
-          <div className="grid items-center gap-3 lg:grid-cols-[1fr_1.12fr] lg:gap-8">
-            <div className="max-w-2xl lg:order-1">
-              <p className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-[0.24em] text-orange-300">
-                <span className="h-0.5 w-8 bg-orange-400" /> REAL LOCAL SERVICE. NEXT-LEVEL EXPERIENCE.
+
+          <div className="grid items-center gap-x-8 gap-y-2 lg:grid-cols-[0.95fr_1.05fr] lg:grid-rows-[auto_1fr]">
+            {/* Text heading is always the first item on mobile. */}
+            <div className="lg:col-start-1 lg:row-start-1">
+              <p className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-orange-300 sm:text-xs">
+                <span className="h-0.5 w-7 bg-orange-400" /> LOCAL. RELIABLE. BUILT TO DELIVER.
               </p>
-              <h1 className="text-[clamp(2.75rem,8vw,6rem)] font-black uppercase italic leading-[0.94] tracking-[-0.055em]">
+              <h1 className="max-w-xl text-[clamp(2.75rem,9.1vw,6.1rem)] font-black uppercase italic leading-[0.94] tracking-[-0.052em]">
                 DUMPSTER <span className="block">RENTAL.</span>
-                <span className="block text-[#ff833b]">WITHOUT THE</span>
-                <span className="block text-[#ff833b]">HASSLE.</span>
+                <span className="block text-[#ff873c]">WITHOUT</span>
+                <span className="block text-[#ff873c]">THE HASSLE.</span>
               </h1>
-              <p className="mt-5 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-lg">
-                From home cleanouts to construction sites — transparent pricing, driveway-safe delivery, and a crew that knows Connecticut.
-              </p>
-              <p className="mt-4 text-sm font-bold text-orange-200">
-                Proudly Serving Shelton, CT &amp; Surrounding Communities
-              </p>
-              <Link
-                href="/junk-removal/"
-                className="mt-3 inline-flex items-center gap-2 rounded-full border border-orange-300/40 bg-orange-400/10 px-4 py-2 text-xs font-black uppercase tracking-wide text-orange-200 hover:bg-orange-400/20"
-              >
-                <HandHelping size={16} /> Now also offering Junk Removal <ArrowRight size={14} />
-              </Link>
-              <div className="mt-7 hidden flex-wrap gap-5 text-xs font-bold uppercase tracking-wide text-slate-300 lg:flex">
-                <span className="inline-flex items-center gap-2"><ShieldCheck size={18} className="text-orange-400" /> Driveway safe</span>
-                <span className="inline-flex items-center gap-2"><Truck size={18} className="text-orange-400" /> Fast delivery</span>
-                <span className="inline-flex items-center gap-2"><Zap size={18} className="text-orange-400" /> Clear pricing</span>
-              </div>
             </div>
-            <div className="relative lg:order-2">
+
+            {/* A single canvas on the hero, after the headline on phones. */}
+            <div className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
               <div
                 role="img"
-                aria-label="Interactive 3D model of an orange roll-off dumpster; drag horizontally to rotate it."
-                className="relative mx-auto h-[215px] w-full max-w-[640px] cursor-grab select-none active:cursor-grabbing sm:h-[340px] lg:h-[560px]"
+                aria-label="Interactive 3D Dan's Cans dumpster. Drag horizontally to rotate."
+                className="relative mx-auto h-[225px] w-full max-w-[650px] cursor-grab select-none active:cursor-grabbing sm:h-[355px] lg:h-[565px]"
                 style={{ touchAction: "pan-y" }}
                 onPointerDown={(event) => {
                   dragX.current = event.clientX;
@@ -126,14 +174,14 @@ export default function Hero3DPreview() {
                   if (dragX.current === null) return;
                   const delta = event.clientX - dragX.current;
                   if (Math.abs(delta) < 1) return;
-                  setTurn((prev) => prev + delta * 0.008);
+                  setTurn((old) => old + delta * 0.008);
                   dragX.current = event.clientX;
                 }}
                 onPointerUp={() => { dragX.current = null; }}
                 onPointerCancel={() => { dragX.current = null; }}
                 onLostPointerCapture={() => { dragX.current = null; }}
               >
-                <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/15 blur-[65px]" />
+                <div className="pointer-events-none absolute left-1/2 top-1/2 h-[58%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20 blur-[62px]" />
                 {available ? (
                   <DumpsterScene rotation={turn} reducedMotion={reduced} accent={theme.model} />
                 ) : (
@@ -141,31 +189,66 @@ export default function Hero3DPreview() {
                     <Image src="/hero-can.png" alt="" width={500} height={400} className="max-h-full w-auto object-contain" />
                   </div>
                 )}
-                <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-slate-950/50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-300 backdrop-blur-sm">
-                  <RotateCw size={13} /> Drag to rotate · Real-time 3D
-                </div>
+              </div>
+              <div className="mx-auto -mt-1 flex max-w-sm items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wide text-slate-300 lg:-mt-9">
+                <button onClick={() => setTurn((old) => old - Math.PI / 6)} aria-label="Rotate dumpster left" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
+                  <ChevronLeft size={16} />
+                </button>
+                <RotateCw size={14} /> DRAG TO ROTATE · REAL 3D
+                <button onClick={() => setTurn((old) => old + Math.PI / 6)} aria-label="Rotate dumpster right" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="max-w-xl lg:col-start-1 lg:row-start-2 lg:self-start">
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-300 sm:text-lg lg:mt-3">
+                From home cleanouts to construction jobs — straightforward prices and driveway-safe delivery.
+              </p>
+              <p className="mt-3 text-sm font-bold text-orange-200">
+                Proudly Serving Shelton, CT &amp; Surrounding Communities
+              </p>
+              <form onSubmit={checkZip} className="mt-6 flex w-full max-w-lg flex-col gap-2 rounded-2xl border border-white/10 bg-white p-2 shadow-2xl sm:flex-row">
+                <input
+                  aria-label="ZIP code"
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={5}
+                  value={zip}
+                  onChange={(event) => {
+                    setZip(event.target.value.replace(/\D/g, "").slice(0, 5));
+                    setStatus("idle");
+                  }}
+                  placeholder="Enter ZIP Code"
+                  className="min-w-0 flex-1 rounded-xl px-4 py-3.5 font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                />
+                <button type="submit" className="rounded-xl bg-[#e85e17] px-7 py-3.5 text-sm font-black uppercase text-white transition-colors hover:bg-[#c94e10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  Check Prices <ArrowRight className="ml-1 inline" size={15} />
+                </button>
+              </form>
+              <div aria-live="polite" className="mt-2 min-h-5 text-sm font-semibold">
+                {status === "valid" && <p className="text-emerald-300">We serve {SERVICEABLE_ZIP_TOWNS[zip]}, CT ({zip}). Preview only—no lead submitted.</p>}
+                {status === "invalid" && <p className="text-rose-300">Sorry, {zip} is outside our current service area.</p>}
+                {status === "short" && <p className="text-amber-300">Please enter a 5-digit ZIP code.</p>}
+              </div>
+              <Link
+                href="/junk-removal/"
+                className="mt-2 inline-flex items-center gap-2 rounded-full border border-orange-300/40 bg-orange-400/10 px-4 py-2 text-xs font-black uppercase tracking-wide text-orange-200 hover:bg-orange-400/20"
+              >
+                <HandHelping size={16} /> Now also offering Junk Removal <ArrowRight size={14} />
+              </Link>
+              <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-bold uppercase tracking-wide text-slate-300">
+                <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-orange-400" /> Driveway safe</span>
+                <span className="inline-flex items-center gap-2"><Truck size={17} className="text-orange-400" /> Fast delivery</span>
+                <span className="inline-flex items-center gap-2"><Zap size={17} className="text-orange-400" /> Clear pricing</span>
               </div>
             </div>
           </div>
-          <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:flex-row lg:items-center lg:justify-between">
-            <form onSubmit={checkZip} className="flex w-full max-w-xl flex-col gap-2 rounded-2xl border border-white/10 bg-white p-2 shadow-2xl sm:flex-row">
-              <input
-                aria-label="ZIP code"
-                autoComplete="postal-code"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={5}
-                value={zip}
-                onChange={(event) => { setZip(event.target.value.replace(/\D/g, "").slice(0,5)); setStatus("idle"); }}
-                placeholder="Enter ZIP Code"
-                className="min-w-0 flex-1 rounded-xl px-4 py-3.5 font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-              />
-              <button type="submit" className="rounded-xl bg-[#e85e17] px-7 py-3.5 text-sm font-black uppercase text-white transition-colors hover:bg-[#c94e10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                Check Prices <ArrowRight className="ml-2 inline" size={15} />
-              </button>
-            </form>
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <span className="font-bold uppercase tracking-widest">Preview lighting</span>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-6">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+              <span className="mr-2 font-bold uppercase tracking-widest">Scene lighting</span>
               {Object.entries(themes).map(([key, item]) => (
                 <button
                   key={key}
@@ -177,24 +260,81 @@ export default function Hero3DPreview() {
                 >{item.label}</button>
               ))}
             </div>
-          </div>
-          <div aria-live="polite" className="mt-3 min-h-6 text-sm font-semibold">
-            {status === "valid" && <p className="text-emerald-300">We serve {SERVICEABLE_ZIP_TOWNS[zip]}, CT ({zip}). This is a preview—no lead was submitted.</p>}
-            {status === "invalid" && <p className="text-rose-300">Sorry, {zip} is outside our current service area.</p>}
-            {status === "short" && <p className="text-amber-300">Please enter a 5-digit ZIP code.</p>}
+            <a href="#delivery-story" className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-orange-200 hover:text-white">
+              See the delivery animation <ArrowDown size={17} />
+            </a>
           </div>
         </div>
       </section>
-      <section className="border-t border-white/10 bg-[#0b1422] px-6 py-16 text-white">
+
+      {/* Single additional 3D canvas mounts only when the visitor approaches this section. */}
+      <section
+        id="delivery-story"
+        ref={storyRef}
+        className="relative h-[270svh] bg-[#0b1726] text-white sm:h-[290svh]"
+      >
+        <div
+          className="sticky top-0 flex h-svh flex-col overflow-hidden"
+          style={{
+            backgroundImage: "linear-gradient(180deg, #091522bb 0%, #07121bcc 100%), url('/3d-industrial-backdrop.svg')",
+            backgroundPosition: "center",
+            backgroundSize: "cover",
+          }}
+        >
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-24 sm:px-8 lg:pt-28">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">THE DELIVERY EXPERIENCE</span>
+              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-slate-200">
+                {reduced ? "Reduced-motion preview" : "Scroll to control the animation"}
+              </span>
+            </div>
+            <h2 className="mt-4 text-3xl font-black uppercase italic tracking-tight sm:text-5xl lg:text-6xl">
+              FROM OUR TRUCK <span className="text-orange-400">TO YOUR DRIVEWAY.</span>
+            </h2>
+          </div>
+
+          <div className="relative mx-auto min-h-0 w-full max-w-[1400px] flex-1">
+            {available && storyReady ? (
+              <DeliverySequence progress={storyProgress} accent={theme.model} reducedMotion={reduced} />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <Image src="/hero-can.png" width={520} height={440} alt="Dan's Cans dumpster" className="max-h-[80%] w-auto object-contain" />
+              </div>
+            )}
+          </div>
+
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-9 sm:px-8 lg:pb-14">
+            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-orange-300" aria-live="polite">{stage.eyebrow}</p>
+            <h3 className="mt-1 text-3xl font-black uppercase italic sm:text-4xl">{stage.title}</h3>
+            <p className="mt-2 max-w-lg text-sm text-slate-300 sm:text-base">{stage.body}</p>
+            <div
+              role="progressbar"
+              aria-label="Delivery animation progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(storyProgress * 100)}
+              className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/20"
+            >
+              <div className="h-full rounded-full bg-orange-400" style={{ width: (storyProgress * 100) + "%" }} />
+            </div>
+            <div className="mt-3 flex justify-between text-[10px] font-black uppercase tracking-wide text-slate-300">
+              <span>Arrival</span><span>Drop-off</span><span>Ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/10 bg-[#08111e] px-5 py-14 text-white sm:px-8">
         <div className="mx-auto max-w-5xl">
-          <p className="text-xs font-bold uppercase tracking-widest text-orange-300">Experimental release · Stage one</p>
-          <h2 className="mt-3 text-3xl font-black uppercase italic">A hero that feels different.</h2>
+          <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-300">3D LAB · VERSION 2</span>
+          <h2 className="mt-3 text-3xl font-black uppercase italic sm:text-4xl">More than a moving background.</h2>
           <p className="mt-4 max-w-3xl text-slate-300">
-            This proof of concept uses live 3D geometry, directional lighting, and pointer-based rotation.
-            The next stage can replace the procedural bin with a detailed 3D model and animate delivery as visitors scroll.
+            This experimental version adds a detailed 3D dumpster, an industrial skyline, and a scroll-controlled delivery demonstration.
+            These are custom procedural models—not photographs or a final photorealistic truck asset.
+            We will review them before deciding what belongs on the real homepage.
           </p>
-          <Link href="/" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-orange-300 underline underline-offset-4">
-            Return to the current homepage <ArrowRight size={16}/>
+          <Link href="/" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-orange-300 underline underline-offset-4">
+            Return to current website <ArrowRight size={16} />
           </Link>
         </div>
       </section>
