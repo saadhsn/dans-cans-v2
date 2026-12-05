@@ -8,6 +8,7 @@ export type DumpsterSceneProps = {
   rotation: number;
   reducedMotion: boolean;
   accent: string;
+  active: boolean;
 };
 
 export function RollOffDumpster({ accent }: { accent: string }) {
@@ -159,6 +160,7 @@ function HeroModel(props: DumpsterSceneProps) {
 export default function DumpsterScene(props: DumpsterSceneProps) {
   return (
     <Canvas
+      frameloop={props.active ? "always" : "demand"}
       dpr={[1, 1.5]}
       camera={{ position: [5.4, 2.75, 6.8], fov: 35, near: 0.1, far: 65 }}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
