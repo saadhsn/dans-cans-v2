@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,6 +26,13 @@ const themes = {
 type ThemeKey = keyof typeof themes;
 type Status = "idle" | "valid" | "invalid" | "short";
 
+const subscribeMotion = (onChange: () => void) => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
+const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function Hero3DPreview() {
   const [palette, setPalette] = useState<ThemeKey>("dusk");
   const [zip, setZip] = useState("");
@@ -32,24 +40,24 @@ export default function Hero3DPreview() {
   const [turn, setTurn] = useState(-0.38);
   const dragX = useRef<number | null>(null);
   const [available, setAvailable] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(subscribeMotion, getMotionPreference, () => false);
   const theme = themes[palette];
 
   useEffect(() => {
-    try {
-      const tester = document.createElement("canvas");
-      setAvailable(Boolean(tester.getContext("webgl2") || tester.getContext("webgl")));
-    } catch {
-      setAvailable(false);
-    }
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotionChange = () => setReduced(media.matches);
-    onMotionChange();
-    media.addEventListener("change", onMotionChange);
-    return () => media.removeEventListener("change", onMotionChange);
+    // Delay capability detection until after mount to avoid SSR/hydration mismatches.
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const tester = document.createElement("canvas");
+        const supported = Boolean(tester.getContext("webgl2") || tester.getContext("webgl"));
+        setAvailable(supported);
+      } catch {
+        setAvailable(false);
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  const checkZip = (event: React.FormEvent<HTMLFormElement>) => {
+  const checkZip = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (zip.length !== 5) { setStatus("short"); return; }
     setStatus(Object.hasOwn(SERVICEABLE_ZIP_TOWNS, zip) ? "valid" : "invalid");
@@ -104,7 +112,7 @@ export default function Hero3DPreview() {
                 <span className="inline-flex items-center gap-2"><Zap size={18} className="text-orange-400" /> Clear pricing</span>
               </div>
             </div>
-            <div className="relative order-first lg:order-2">
+            <div className="relative lg:order-2">
               <div
                 role="img"
                 aria-label="Interactive 3D model of an orange roll-off dumpster; drag horizontally to rotate it."
