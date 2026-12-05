@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown, ArrowRight, ChevronLeft, ChevronRight,
-  HandHelping, RotateCw, ShieldCheck, Truck, Zap,
+  HandHelping, RotateCw, RotateCcw, Play, Pause, ShieldCheck, Truck, Zap,
 } from "lucide-react";
 import { SERVICEABLE_ZIP_TOWNS } from "@/data/serviceArea";
 
@@ -35,6 +35,7 @@ const themes = {
 } as const;
 
 type ThemeKey = keyof typeof themes;
+type HeroMode = "truck" | "inspect";
 type Status = "idle" | "valid" | "invalid" | "short";
 
 const subscribeMotion = (onChange: () => void) => {
@@ -55,6 +56,9 @@ export default function Hero3DPreview() {
   const [zip, setZip] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [turn, setTurn] = useState(-0.38);
+  const [heroMode, setHeroMode] = useState<HeroMode>("truck");
+  const [playing, setPlaying] = useState(false);
+  const playFrame = useRef<number | null>(null);
   const dragX = useRef<number | null>(null);
   const [available, setAvailable] = useState(false);
   const [storyReady, setStoryReady] = useState(false);
@@ -127,6 +131,54 @@ export default function Hero3DPreview() {
     // Lab only: no Google Ads conversion is fired from this ZIP checker.
   };
 
+  const stopPlayback = () => {
+    if (playFrame.current !== null) window.cancelAnimationFrame(playFrame.current);
+    playFrame.current = null;
+    setPlaying(false);
+  };
+  const seekStory = (progress: number, behavior: ScrollBehavior = "auto") => {
+    const section = storyRef.current;
+    if (!section) return;
+    const start = window.scrollY + section.getBoundingClientRect().top;
+    const distance = Math.max(1, section.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: start + distance * progress, behavior });
+    setStoryProgress(progress);
+  };
+  const playDelivery = () => {
+    stopPlayback();
+    const from = storyProgress >= 0.99 ? 0 : storyProgress;
+    const startedAt = performance.now();
+    const duration = Math.max(1, 8500 * (1 - from));
+    setPlaying(true);
+    const tick = (now: number) => {
+      const fraction = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      seekStory(from + (1 - from) * fraction);
+      if (fraction < 1) playFrame.current = window.requestAnimationFrame(tick);
+      else {
+        playFrame.current = null;
+        setPlaying(false);
+      }
+    };
+    playFrame.current = window.requestAnimationFrame(tick);
+  };
+
+  useEffect(() => {
+    const stopOnInput = () => {
+      if (playFrame.current !== null) {
+        window.cancelAnimationFrame(playFrame.current);
+        playFrame.current = null;
+        setPlaying(false);
+      }
+    };
+    window.addEventListener("wheel", stopOnInput, { passive: true });
+    window.addEventListener("touchstart", stopOnInput, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", stopOnInput);
+      window.removeEventListener("touchstart", stopOnInput);
+      if (playFrame.current !== null) window.cancelAnimationFrame(playFrame.current);
+    };
+  }, []);
+
   const stageIndex = storyProgress < 0.29 ? 0 : storyProgress < 0.67 ? 1 : 2;
   const stage = steps[stageIndex];
 
@@ -174,19 +226,32 @@ export default function Hero3DPreview() {
               </h1>
             </div>
 
-            {/* A single canvas on the hero, after the headline on phones. */}
+            {/* Dramatic truck arrival or close-up inspection of our branded dumpster. */}
             <div className="relative lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <div className="relative z-20 mx-auto flex w-fit flex-wrap items-center justify-center gap-1 rounded-full border border-white/20 bg-slate-950/65 p-1.5 shadow-xl backdrop-blur-md">
+                <button type="button" onClick={() => setHeroMode("truck")} aria-pressed={heroMode === "truck"}
+                  className={"rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-wide sm:px-5 sm:text-xs " +
+                    (heroMode === "truck" ? "bg-orange-500 text-white" : "text-slate-200 hover:bg-white/15")}>
+                  <Truck size={15} className="mr-1 inline" /> Watch Arrival
+                </button>
+                <button type="button" onClick={() => setHeroMode("inspect")} aria-pressed={heroMode === "inspect"}
+                  className={"rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-wide sm:px-5 sm:text-xs " +
+                    (heroMode === "inspect" ? "bg-orange-500 text-white" : "text-slate-200 hover:bg-white/15")}>
+                  <RotateCw size={15} className="mr-1 inline" /> Inspect Dumpster
+                </button>
+              </div>
               <div
                 role="img"
-                aria-label="Interactive 3D Dan's Cans dumpster. Drag horizontally to rotate."
-                className="relative mx-auto h-[225px] w-full max-w-[650px] cursor-grab select-none active:cursor-grabbing sm:h-[355px] lg:h-[565px]"
+                aria-label="3D Dan's Cans truck and branded dumpster. Choose Inspect Dumpster to rotate the container."
+                className={"relative mx-auto h-[280px] w-full max-w-[650px] select-none sm:h-[370px] lg:h-[565px] " + (heroMode === "inspect" ? "cursor-grab active:cursor-grabbing" : "cursor-default")}
                 style={{ touchAction: "pan-y" }}
                 onPointerDown={(event) => {
+                  if (heroMode !== "inspect") return;
                   dragX.current = event.clientX;
                   if (event.pointerType === "mouse") event.currentTarget.setPointerCapture(event.pointerId);
                 }}
                 onPointerMove={(event) => {
-                  if (dragX.current === null) return;
+                  if (heroMode !== "inspect" || dragX.current === null) return;
                   const delta = event.clientX - dragX.current;
                   if (Math.abs(delta) < 1) return;
                   setTurn((old) => old + delta * 0.008);
@@ -198,7 +263,7 @@ export default function Hero3DPreview() {
               >
                 <div className="pointer-events-none absolute left-1/2 top-1/2 h-[58%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20 blur-[62px]" />
                 {available ? (
-                  <DumpsterScene rotation={turn} reducedMotion={reduced} accent={theme.model} active={heroActive} />
+                  <DumpsterScene rotation={turn} reducedMotion={reduced} accent={theme.model} active={heroActive} mode={heroMode} />
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     <Image src="/hero-can.png" alt="" width={500} height={400} className="max-h-full w-auto object-contain" />
@@ -206,11 +271,11 @@ export default function Hero3DPreview() {
                 )}
               </div>
               <div className="mx-auto -mt-1 flex max-w-sm items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-wide text-slate-300 lg:-mt-9">
-                <button onClick={() => setTurn((old) => old - Math.PI / 6)} aria-label="Rotate dumpster left" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
+                <button disabled={heroMode !== "inspect"} onClick={() => setTurn((old) => old - Math.PI / 6)} aria-label="Rotate dumpster left" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
                   <ChevronLeft size={16} />
                 </button>
-                <RotateCw size={14} /> DRAG TO ROTATE · REAL 3D
-                <button onClick={() => setTurn((old) => old + Math.PI / 6)} aria-label="Rotate dumpster right" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
+                <RotateCw size={14} /> {heroMode === "inspect" ? "DRAG TO ROTATE · REAL 3D" : "TRUCK ARRIVAL · CINEMATIC 3D"}
+                <button disabled={heroMode !== "inspect"} onClick={() => setTurn((old) => old + Math.PI / 6)} aria-label="Rotate dumpster right" className="rounded-full border border-white/20 bg-white/10 p-2 hover:bg-white/20">
                   <ChevronRight size={16} />
                 </button>
               </div>
@@ -300,7 +365,7 @@ export default function Hero3DPreview() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">THE DELIVERY EXPERIENCE</span>
               <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-slate-200">
-                {reduced ? "Reduced-motion preview" : "Scroll to control the animation"}
+                {reduced ? "Reduced-motion preview" : "Scroll, play, or select a stage"}
               </span>
             </div>
             <h2 className="mt-4 text-3xl font-black uppercase italic tracking-tight sm:text-5xl lg:text-6xl">
@@ -322,6 +387,35 @@ export default function Hero3DPreview() {
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-orange-300" aria-live="polite">{stage.eyebrow}</p>
             <h3 className="mt-1 text-3xl font-black uppercase italic sm:text-4xl">{stage.title}</h3>
             <p className="mt-2 max-w-lg text-sm text-slate-300 sm:text-base">{stage.body}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={playing ? stopPlayback : playDelivery}
+                className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-xs font-black uppercase text-white hover:bg-orange-600">
+                {playing ? <Pause size={16} /> : <Play size={16} />}
+                {playing ? "Pause" : storyProgress >= 0.99 ? "Play Again" : "Play Demo"}
+              </button>
+              <button type="button" onClick={() => { stopPlayback(); seekStory(0); }}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-bold text-white hover:bg-white/20">
+                <RotateCcw size={16} /> Restart
+              </button>
+              <span className="ml-auto text-xs font-bold tabular-nums text-slate-300">{Math.round(storyProgress * 100)}%</span>
+            </div>
+            <label htmlFor="delivery-scrubber" className="mt-3 block text-xs font-bold text-slate-300">Scrub the delivery timeline</label>
+            <input
+              id="delivery-scrubber" type="range" min={0} max={100} step={1}
+              value={Math.round(storyProgress * 100)}
+              onChange={(event) => { stopPlayback(); seekStory(Number(event.target.value) / 100); }}
+              className="mt-2 w-full cursor-pointer accent-orange-500"
+            />
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {steps.map((item, index) => (
+                <button key={item.eyebrow} type="button" aria-pressed={stageIndex === index}
+                  onClick={() => { stopPlayback(); seekStory([0.13, 0.49, 0.88][index], "smooth"); }}
+                  className={"rounded-lg border px-1.5 py-2 text-[10px] font-black uppercase tracking-wide sm:text-xs " +
+                    (stageIndex === index ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10")}>
+                  {item.eyebrow.replace(" / ", " · ")}
+                </button>
+              ))}
+            </div>
             <div
               role="progressbar"
               aria-label="Delivery animation progress"
@@ -341,10 +435,10 @@ export default function Hero3DPreview() {
 
       <section className="border-t border-white/10 bg-[#08111e] px-5 py-14 text-white sm:px-8">
         <div className="mx-auto max-w-5xl">
-          <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-300">3D LAB · VERSION 2</span>
+          <span className="text-xs font-black uppercase tracking-[0.2em] text-orange-300">3D LAB · VERSION 3</span>
           <h2 className="mt-3 text-3xl font-black uppercase italic sm:text-4xl">More than a moving background.</h2>
           <p className="mt-4 max-w-3xl text-slate-300">
-            This experimental version adds a detailed 3D dumpster, an industrial skyline, and a scroll-controlled delivery demonstration.
+            This version adds a cinematic truck entrance, visible dumpster branding, and a delivery demonstration with playback, stage selection, and timeline scrubbing.
             These are custom procedural models—not photographs or a final photorealistic truck asset.
             We will review them before deciding what belongs on the real homepage.
           </p>
