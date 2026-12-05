@@ -58,6 +58,9 @@ export default function Hero3DPreview() {
   const dragX = useRef<number | null>(null);
   const [available, setAvailable] = useState(false);
   const [storyReady, setStoryReady] = useState(false);
+  const [storyActive, setStoryActive] = useState(false);
+  const [heroActive, setHeroActive] = useState(true);
+  const heroRef = useRef<HTMLElement>(null);
   const [storyProgress, setStoryProgress] = useState(0);
   const storyRef = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(subscribeMotion, getMotionPreference, () => false);
@@ -76,9 +79,20 @@ export default function Hero3DPreview() {
   }, []);
 
   useEffect(() => {
+    const section = heroRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver((entries) => {
+      setHeroActive(Boolean(entries[0]?.isIntersecting));
+    }, { rootMargin: "100px 0px" });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const section = storyRef.current;
     if (!section) return;
     const observer = new IntersectionObserver((entries) => {
+      setStoryActive(Boolean(entries[0]?.isIntersecting));
       if (entries[0]?.isIntersecting) setStoryReady(true);
     }, { rootMargin: "350px 0px" });
     observer.observe(section);
@@ -119,6 +133,7 @@ export default function Hero3DPreview() {
   return (
     <main className="min-h-screen bg-[#080f1c]">
       <section
+        ref={heroRef}
         className="relative isolate overflow-hidden text-white lg:min-h-svh"
         style={{
           backgroundColor: theme.background,
@@ -183,7 +198,7 @@ export default function Hero3DPreview() {
               >
                 <div className="pointer-events-none absolute left-1/2 top-1/2 h-[58%] w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20 blur-[62px]" />
                 {available ? (
-                  <DumpsterScene rotation={turn} reducedMotion={reduced} accent={theme.model} />
+                  <DumpsterScene rotation={turn} reducedMotion={reduced} accent={theme.model} active={heroActive} />
                 ) : (
                   <div className="flex h-full items-center justify-center">
                     <Image src="/hero-can.png" alt="" width={500} height={400} className="max-h-full w-auto object-contain" />
@@ -295,7 +310,7 @@ export default function Hero3DPreview() {
 
           <div className="relative mx-auto min-h-0 w-full max-w-[1400px] flex-1">
             {available && storyReady ? (
-              <DeliverySequence progress={storyProgress} accent={theme.model} reducedMotion={reduced} />
+              <DeliverySequence progress={storyProgress} accent={theme.model} reducedMotion={reduced} active={storyActive} />
             ) : (
               <div className="flex h-full items-center justify-center">
                 <Image src="/hero-can.png" width={520} height={440} alt="Dan's Cans dumpster" className="max-h-[80%] w-auto object-contain" />
